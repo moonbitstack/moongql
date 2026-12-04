@@ -316,7 +316,7 @@ footer{margin-top:3rem;padding-top:1.3rem;border-top:1px solid var(--line);color
 .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
   background:color-mix(in oklab,var(--bg) 86%,transparent);border-bottom:1px solid var(--line)}
 .topbar .brand-link{display:flex;align-items:center;color:var(--accent)}
-.topbar .mark{width:22px;height:22px;display:block}
+.topbar .mark{width:22px;height:22px;display:block}.topbar .gql-mark{display:grid}.topbar .gql-mark>svg{grid-area:1/1;width:100%;height:100%}.topbar .gql-day,.topbar .gql-alt{display:none}:root[data-theme=light] .topbar .gql-night{display:none}:root[data-theme=light] .topbar .gql-day{display:block}:root.gql-alt .topbar .gql-night,:root.gql-alt .topbar .gql-day{display:none}:root.gql-alt .topbar .gql-alt{display:block}
 .topbar .in{display:flex;align-items:center;gap:1.1rem;height:64px;max-width:1120px;margin:0 auto;
   padding:0 1.5rem}
 .topbar .sub{font-family:var(--sans);font-size:.66rem;letter-spacing:.14em;color:var(--muted);
@@ -409,6 +409,9 @@ q.field("hello", NonNull(Scalar("String")))
 let sdl = s.to_sdl()   // "schema { query: Query }  type Query { hello: String! }" """
 
 
+MARK_JS = r"""<script>(function(){var r=document.documentElement,l=document.querySelector('link[rel="icon"]');if(Math.random()<.1){r.classList.add("gql-alt");if(l)l.href=l.href.replace(/logo(-day)?\.svg$/,"logo-alt.svg");return}var s=function(){if(l)l.href=l.href.replace(/logo(-day)?\.svg$/,r.getAttribute("data-theme")==="light"?"logo-day.svg":"logo.svg")};s();new MutationObserver(s).observe(r,{attributes:true,attributeFilter:["data-theme"]})})();</script>"""
+
+
 def interface_names():
     """Every public name the compiler reports, per package interface."""
     names = set()
@@ -440,7 +443,7 @@ def main():
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>moongql — API reference</title>'
             '<meta name="description" content="Every public interface of moongql, generated from the source: schema, lexer, parser, validator, executor, dataloader and the HTTP endpoint.">'
-            '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Crect x=\'3.5\' y=\'3.5\' width=\'25\' height=\'25\' fill=\'none\' stroke=\'%23c9a84c\' stroke-width=\'1\'/%3E%3Crect x=\'7.5\' y=\'7.5\' width=\'17\' height=\'17\' fill=\'none\' stroke=\'%23c9a84c\' stroke-width=\'.6\' opacity=\'.6\'/%3E%3Ccircle cx=\'16\' cy=\'16\' r=\'4\' fill=\'%23e9e3d4\'/%3E%3C/svg%3E">'
+            '<link rel="icon" href="assets/logo.svg" type="image/svg+xml">'
             '<link rel="preconnect" href="https://fonts.googleapis.com">'
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&'
@@ -449,7 +452,7 @@ def main():
             '<style>' + CSS + '</style></head><body>')
 
     TOP = ('<header class="topbar"><div class="in">'
-           '<a href="index.html" class="brand-link"><svg class=\"mark\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"var(--bronze)\" stroke-width=\"1\"/><rect x=\"7.5\" y=\"7.5\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"var(--bronze)\" stroke-width=\".6\" opacity=\".55\"/><circle cx=\"16\" cy=\"16\" r=\"3.2\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"16\" r=\"6.2\" fill=\"none\" stroke=\"var(--bronze)\" stroke-width=\".5\" opacity=\".45\"/></svg></a>'
+           '<a href="index.html" class="brand-link"><span class="mark gql-mark" aria-hidden="true"><svg class="gql-night" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#c9a84c" stroke-width="3.2" stroke-linejoin="round"><path d="M32.00 7.00L53.65 19.50L53.65 44.50L32.00 57.00L10.35 44.50L10.35 19.50Z"/><path d="M32.00 7.00L53.65 44.50L10.35 44.50Z"/><path d="M53.65 19.50L32.00 57.00L10.35 19.50Z"/></g><circle cx="32.00" cy="7.00" r="3.4" fill="#eed89b"/><circle cx="53.65" cy="19.50" r="3.4" fill="#eed89b"/><circle cx="53.65" cy="44.50" r="3.4" fill="#eed89b"/><circle cx="32.00" cy="57.00" r="3.4" fill="#eed89b"/><circle cx="10.35" cy="44.50" r="3.4" fill="#eed89b"/><circle cx="10.35" cy="19.50" r="3.4" fill="#eed89b"/></svg><svg class="gql-day" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#3a3327" stroke-width="3.2" stroke-linejoin="round"><path d="M32.00 7.00L53.65 19.50L53.65 44.50L32.00 57.00L10.35 44.50L10.35 19.50Z"/><path d="M32.00 7.00L53.65 44.50L10.35 44.50Z"/><path d="M53.65 19.50L32.00 57.00L10.35 19.50Z"/></g><circle cx="32.00" cy="7.00" r="3.4" fill="#a8883a"/><circle cx="53.65" cy="19.50" r="3.4" fill="#a8883a"/><circle cx="53.65" cy="44.50" r="3.4" fill="#a8883a"/><circle cx="32.00" cy="57.00" r="3.4" fill="#a8883a"/><circle cx="10.35" cy="44.50" r="3.4" fill="#a8883a"/><circle cx="10.35" cy="19.50" r="3.4" fill="#a8883a"/></svg><svg class="gql-alt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#7963E6" stroke-width="2.8" stroke-linejoin="round"><path d="M32.00 7.00L53.65 19.50L53.65 44.50L32.00 57.00L10.35 44.50L10.35 19.50Z"/><path d="M32.00 7.00L53.65 44.50L10.35 44.50Z"/></g><circle cx="32.00" cy="7.00" r="4" fill="#7963E6"/><circle cx="53.65" cy="19.50" r="4" fill="#7963E6"/><circle cx="53.65" cy="44.50" r="4" fill="#7963E6"/><circle cx="32.00" cy="57.00" r="4" fill="#7963E6"/><circle cx="10.35" cy="44.50" r="4" fill="#7963E6"/><circle cx="10.35" cy="19.50" r="4" fill="#7963E6"/></svg></span></a>'
            '<a class="name" href="index.html">moongql</a>'
            '<span class="sub">GraphQL &middot; MoonBit</span>'
            '<nav><a href="index.html">Home</a><a href="guide.html">Guide</a>'
@@ -491,7 +494,7 @@ def main():
     body.append('<footer>Generated from source <code>///</code> doc-comments · '
                 '<a href="https://mooncakes.io/docs/moonbitstack/moongql">mooncakes</a> · '
                 '<a href="https://github.com/moonbitstack/moongql">GitHub</a> · Apache-2.0 &#169; Leo Cheng</footer>')
-    body.append('</main></div><script>' + JS + '</script></body></html>')
+    body.append('</main></div><script>' + JS + '</script>' + MARK_JS + '</body></html>')
 
     out = ROOT / "docs" / "api.html"
     out.parent.mkdir(exist_ok=True)

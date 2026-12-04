@@ -21,7 +21,7 @@
 </script>
 <title>moongql — the endpoint, in the browser</title>
 <meta name="description" content="What the moongql endpoint serves: three in-browser IDEs, and the requests and responses it answers over GraphQL over HTTP.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23c9a84c' stroke-width='1'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' fill='none' stroke='%23c9a84c' stroke-width='.6' opacity='.6'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e9e3d4'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -341,7 +341,7 @@ p, li, figcaption, .note { overflow-wrap: anywhere; }
 <div class="fog" aria-hidden="true"></div>
 
 <header class="bar"><div class="wrap">
-  <a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="3.5" width="25" height="25" fill="none" stroke="var(--bronze)" stroke-width="1"/><rect x="7.5" y="7.5" width="17" height="17" fill="none" stroke="var(--bronze)" stroke-width=".6" opacity=".55"/><circle cx="16" cy="16" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="6.2" fill="none" stroke="var(--bronze)" stroke-width=".5" opacity=".45"/></svg>moongql<span class="sub">GraphQL &middot; MoonBit</span></a>
+  <a class="brand" href="index.html"><span class="mark gql-mark" aria-hidden="true"><svg class="gql-night" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#c9a84c" stroke-width="3.2" stroke-linejoin="round"><path d="M32.00 7.00L53.65 19.50L53.65 44.50L32.00 57.00L10.35 44.50L10.35 19.50Z"/><path d="M32.00 7.00L53.65 44.50L10.35 44.50Z"/><path d="M53.65 19.50L32.00 57.00L10.35 19.50Z"/></g><circle cx="32.00" cy="7.00" r="3.4" fill="#eed89b"/><circle cx="53.65" cy="19.50" r="3.4" fill="#eed89b"/><circle cx="53.65" cy="44.50" r="3.4" fill="#eed89b"/><circle cx="32.00" cy="57.00" r="3.4" fill="#eed89b"/><circle cx="10.35" cy="44.50" r="3.4" fill="#eed89b"/><circle cx="10.35" cy="19.50" r="3.4" fill="#eed89b"/></svg><svg class="gql-day" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#3a3327" stroke-width="3.2" stroke-linejoin="round"><path d="M32.00 7.00L53.65 19.50L53.65 44.50L32.00 57.00L10.35 44.50L10.35 19.50Z"/><path d="M32.00 7.00L53.65 44.50L10.35 44.50Z"/><path d="M53.65 19.50L32.00 57.00L10.35 19.50Z"/></g><circle cx="32.00" cy="7.00" r="3.4" fill="#a8883a"/><circle cx="53.65" cy="19.50" r="3.4" fill="#a8883a"/><circle cx="53.65" cy="44.50" r="3.4" fill="#a8883a"/><circle cx="32.00" cy="57.00" r="3.4" fill="#a8883a"/><circle cx="10.35" cy="44.50" r="3.4" fill="#a8883a"/><circle cx="10.35" cy="19.50" r="3.4" fill="#a8883a"/></svg><svg class="gql-alt" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#7963E6" stroke-width="2.8" stroke-linejoin="round"><path d="M32.00 7.00L53.65 19.50L53.65 44.50L32.00 57.00L10.35 44.50L10.35 19.50Z"/><path d="M32.00 7.00L53.65 44.50L10.35 44.50Z"/></g><circle cx="32.00" cy="7.00" r="4" fill="#7963E6"/><circle cx="53.65" cy="19.50" r="4" fill="#7963E6"/><circle cx="53.65" cy="44.50" r="4" fill="#7963E6"/><circle cx="32.00" cy="57.00" r="4" fill="#7963E6"/><circle cx="10.35" cy="44.50" r="4" fill="#7963E6"/><circle cx="10.35" cy="19.50" r="4" fill="#7963E6"/></svg></span>moongql<span class="sub">GraphQL &middot; MoonBit</span></a>
   <nav>
     <a href="index.html">Home</a>
     <a href="guide.html">Guide</a>
@@ -1109,5 +1109,5 @@ accept: application/json</span>
   });
 })();
 </script>
-</body>
+<script>(function(){var r=document.documentElement,l=document.querySelector('link[rel="icon"]');if(Math.random()<.1){r.classList.add("gql-alt");if(l)l.href=l.href.replace(/logo(-day)?\.svg$/,"logo-alt.svg");return}var s=function(){if(l)l.href=l.href.replace(/logo(-day)?\.svg$/,r.getAttribute("data-theme")==="light"?"logo-day.svg":"logo.svg")};s();new MutationObserver(s).observe(r,{attributes:true,attributeFilter:["data-theme"]})})();</script></body>
 </html>

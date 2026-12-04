@@ -188,6 +188,13 @@ header.bar{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--gold-h
 /* the wordmark answers on its own; the subtitle keeps its colour, so hovering
    the lockup does not light two things at once */
 .brand:hover{color:var(--gold-hi);text-decoration:none}
+.brand .gql-mark { display: grid; }
+.brand .gql-mark > svg { grid-area: 1 / 1; width: 100%; height: 100%; }
+.brand .gql-day, .brand .gql-alt { display: none; }
+:root[data-theme=light] .brand .gql-night { display: none; }
+:root[data-theme=light] .brand .gql-day { display: block; }
+:root.gql-alt .brand .gql-night, :root.gql-alt .brand .gql-day { display: none; }
+:root.gql-alt .brand .gql-alt { display: block; }
 .brand .mark{width:22px;height:22px;flex:none}
 .brand .sub{font-family:var(--sans);font-size:.66rem;letter-spacing:.14em;color:var(--faint);
   text-transform:uppercase;border-left:1px solid var(--gold-hair);padding-left:.6rem;margin-left:.2rem}
