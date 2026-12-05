@@ -13,3 +13,9 @@ import {
   "moonbitlang/async",
   "moonbitstack/moongql/schema",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "orm_wbtest.mbt": [ "native", "wasm", "js" ] },
+)

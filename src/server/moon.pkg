@@ -18,3 +18,12 @@ import {
   "moonbitlang/async",
   "moonbitlang/async/aqueue",
 } for "wbtest"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "app_wbtest.mbt": [ "native", "wasm", "js" ],
+    "ws_app_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
+)

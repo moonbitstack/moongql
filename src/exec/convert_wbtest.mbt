@@ -112,7 +112,7 @@ test "field_error passes a FieldError through and wraps the rest" {
     _ => fail("changed kind")
   }
   match field_error(Failure("bad")) {
-    FieldError(m) => assert_eq(m, "Failure(bad)")
+    FieldError(m) => assert_eq(m, "Failure: bad")
     _ => fail("not wrapped")
   }
 }
