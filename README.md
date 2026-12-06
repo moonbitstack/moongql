@@ -429,13 +429,8 @@ uses and no others. The root re-exports all of them, so `@moongql.Schema` and
 | `moongql/client` | a GraphQL client over HTTP | `lang`, moonfetch |
 | `moongql/cmd/gql` | the generator behind the `#gql` annotations | moonast |
 | `moongql/cmd/sdl` | `moongql-sdl` on the command line: a document's schema, normalised | `schema` |
-
-### Bridges
-
-| Module | Directory | What it bridges |
-|:--|:--|:--|
-| `moonbitstack/moongql-orm` | [`bridges/orm`](bridges/orm) | pooled database projection and batch attachment for resolvers |
-| `moonbitstack/moongql-mcp` | [`bridges/mcp`](bridges/mcp) | exposes the GraphQL schema as Model Context Protocol tools |
+| `moongql/orm` | pooled database projection and batch attachment for resolvers | `schema`, moonorm, moondb |
+| `moongql/mcp` | exposes the GraphQL schema as Model Context Protocol tools | `schema`, `exec`, moonmcp |
 
 Running a query in-process needs nothing from `server`, so a test or a command
 line tool never links moonasgi.
@@ -674,7 +669,7 @@ test {
 
 ## Database
 
-[`moonbitstack/moongql-orm`](bridges/orm) puts a pool of connections behind a resolver, so a field asks for
+`moongql/orm` puts a pool of connections behind a resolver, so a field asks for
 rows instead of opening a connection.
 
 `select` takes the field's `info`, so the statement asks for the columns the
@@ -965,7 +960,7 @@ trip.
 ## Agents: the schema as MCP tools
 
 An agent that speaks the Model Context Protocol can read the same schema through
-[`moonbitstack/moongql-mcp`](bridges/mcp), which offers every root field as a tool:
+`moongql/mcp`, which offers every root field as a tool:
 the field's name is the tool's name, its arguments become the tool's input schema —
 an `id: ID!` is `{"type":"string"}` and required, an enum becomes a JSON Schema enum,
 an input object becomes an object — and what it answers is the field's value,

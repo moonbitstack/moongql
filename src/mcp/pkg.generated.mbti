@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonbitstack/moongql-mcp"
+package "moonbitstack/moongql/mcp"
 
 import {
   "moonbitstack/moongql/exec",
