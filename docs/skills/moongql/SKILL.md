@@ -23,7 +23,7 @@ The parts you import by what you need:
 | `moonbitstack/moongql/schema` | Types and SDL, when only the schema is needed |
 | `moonbitstack/moongql/exec` | Execution alone, for a server whose transport is yours |
 | `moonbitstack/moongql/server` | `graphql_app`, the IDEs, the WebSocket protocol |
-| `moonbitstack/moongql-mcp` (`bridges/mcp`) | The same schema as Model Context Protocol tools |
+| `moonbitstack/moongql-mcp` | MCP tool bridge in `bridges/mcp` |
 
 ## A schema, a resolver, an answer
 
@@ -156,15 +156,11 @@ async test {
 
 ## The same schema as agent tools
 
-`mcp` offers every root field as a Model Context Protocol tool: the field's name is
-the tool's name, its arguments become the tool's input schema, and what it answers
-is the field's value. Mutations are off unless they are asked for, and a
-`graphql_query` tool runs a document the agent wrote:
-
-```moonbit nocheck
-let server = @mcp.Mcp::of(schema=schema, resolvers=resolvers).server(name="shop")
-// mount it: server.to_asgi(), or server.run_stdio()
-```
+[`moonbitstack/moongql-mcp`](https://mooncakes.io/docs/moonbitstack/moongql-mcp) offers every
+root field as a Model Context Protocol tool: the field's name is the tool's name, its
+arguments become the tool's input schema, and what it answers is the field's value.
+Mutations are off unless asked for, and a `graphql_query` tool runs a document the agent
+wrote (see `bridges/mcp/README.md`).
 
 `@mcp.exposure` is the preset — no mutations, two levels of selection, twelve
 fields wide. Pass your own `Exposure` to change any of it, including a `prefix` that

@@ -23,7 +23,7 @@ description = "Driver-agnostic ORM and SQL projection bridge for moonbitstack/mo
 source = "src"
 
 import {
-  "moonbitstack/moongql@0.11.2",
+  "moonbitstack/moongql@0.11.3",
   "moonbitstack/moondb@0.3.3",
   "moonbitstack/moonorm@0.12.2",
   "moonbitlang/async@0.22.11",

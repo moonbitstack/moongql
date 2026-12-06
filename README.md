@@ -146,7 +146,7 @@ generated schema against the same schema written by hand.
 Wire the generator into the build once. In `moon.mod`:
 
 ```
-rule(name: "gql", command: "moonx moonbitstack/moongql/cmd/gql@0.11.2 -C \"$mod_dir\" \"$input\" -o \"$output\"")
+rule(name: "gql", command: "moonx moonbitstack/moongql/cmd/gql@0.11.3 -C \"$mod_dir\" \"$input\" -o \"$output\"")
 ```
 
 and in the `moon.pkg` of the package holding the declarations:
@@ -427,10 +427,15 @@ uses and no others. The root re-exports all of them, so `@moongql.Schema` and
 | `moongql/server` | the HTTP endpoint and graphql-transport-ws | `exec` and below, moonasgi |
 | `moongql/loader` | `DataLoader` | nothing |
 | `moongql/client` | a GraphQL client over HTTP | `lang`, moonfetch |
-| `moongql-orm` (`bridges/orm`) | a pooled database for resolvers: projection, attaching a list's children, a statement budget | `exec`, moonorm, moondb |
-| `moongql-mcp` (`bridges/mcp`) | the schema offered to an agent as Model Context Protocol tools | `schema`, `exec`, moonmcp |
 | `moongql/cmd/gql` | the generator behind the `#gql` annotations | moonast |
 | `moongql/cmd/sdl` | `moongql-sdl` on the command line: a document's schema, normalised | `schema` |
+
+### Bridges
+
+| Module | Directory | What it bridges |
+|:--|:--|:--|
+| `moonbitstack/moongql-orm` | [`bridges/orm`](bridges/orm) | pooled database projection and batch attachment for resolvers |
+| `moonbitstack/moongql-mcp` | [`bridges/mcp`](bridges/mcp) | exposes the GraphQL schema as Model Context Protocol tools |
 
 Running a query in-process needs nothing from `server`, so a test or a command
 line tool never links moonasgi.
@@ -669,18 +674,8 @@ test {
 
 ## Database
 
-`moongql-orm` (`bridges/orm`) puts a pool of connections behind a resolver, so a field asks for
-rows instead of opening a connection:
-
-```moonbit nocheck
-test {
-  let db = @orm.Database::new(() => @moonsqlite.SqliteDriver::open("blog.db"), max_size=8)
-  let res = @moongql.Resolvers::new()
-  res.field("Query", "posts", fn(info) {
-    Json(db.select(info, "posts", ["id", "title", "views", "author_id"], keep=["author_id"]))
-  })
-}
-```
+[`moonbitstack/moongql-orm`](bridges/orm) puts a pool of connections behind a resolver, so a field asks for
+rows instead of opening a connection.
 
 `select` takes the field's `info`, so the statement asks for the columns the
 document asked for — `{ posts { title } }` becomes `SELECT title FROM posts` — and
@@ -690,27 +685,11 @@ ordering are part of the query's shape and are written by the developer.
 
 The N+1 problem is a shape, not a mistake: `{ posts { author { name } } }` runs
 `author` once per post, and a resolver that sees one post cannot batch with the
-others. The field that produced the list is the one that knows it, so it attaches
-the children in a single statement:
-
-```moonbit nocheck
-test {
-  let db = @orm.Database::new(
-    () => @moonsqlite.SqliteDriver::open("blog.db"),
-    max_size=8,
-  )
-  let res = @moongql.Resolvers::new()
-  res.field("Query", "posts", fn(info) {
-    let rows = db.select(info, "posts", ["id", "title", "author_id"], keep=["author_id"])
-    Json(db.attach(rows, "author", "authors", ["id", "name"], parent_key="author_id"))
-  })
-}
-```
-
-`Post.author` then needs no resolver of its own — the default resolver reads the
-attached object off the parent. Three posts by two authors cost two statements, and
-ten posts by the same two authors still cost two; `db.statements()` is the counter a
-test asserts that on.
+others. `attach` lets the field that produced the list attach child records in a
+single statement: `Post.author` then needs no resolver of its own — the default
+resolver reads the attached object off the parent. Three posts by two authors cost
+two statements, and ten posts by the same two authors still cost two;
+`db.statements()` is the counter a test asserts that on.
 
 Two boundary notes. Every statement takes a connection from the pool and gives it
 back — on the error path too — and `db.connections()` reports what is open and what
@@ -985,21 +964,12 @@ trip.
 
 ## Agents: the schema as MCP tools
 
-An agent that speaks the Model Context Protocol can read the same schema. `mcp`
-offers every root field as a tool: the field's name is the tool's name, its
-arguments become the tool's input schema — a `id: ID!` is `{"type":"string"}` and
-required, an enum becomes a JSON Schema enum, an input object becomes an object —
-and what it answers is the field's value, selected two levels deep by default:
-
-```moonbit nocheck
-test {
-  let tools = @mcp.Mcp::of(schema=schema, resolvers=resolvers)
-  let server = tools.server(name="shop")
-  // mount it where an agent reaches it
-  let asgi = server.to_asgi()
-  let _ = asgi
-}
-```
+An agent that speaks the Model Context Protocol can read the same schema through
+[`moonbitstack/moongql-mcp`](bridges/mcp), which offers every root field as a tool:
+the field's name is the tool's name, its arguments become the tool's input schema —
+an `id: ID!` is `{"type":"string"}` and required, an enum becomes a JSON Schema enum,
+an input object becomes an object — and what it answers is the field's value,
+selected two levels deep by default.
 
 `@mcp.exposure` is the preset: no mutations, two levels of selection, twelve fields
 per level. A tool call is not a confirmation, so a mutation is not a tool until it
@@ -1008,18 +978,6 @@ tool, which runs a document the agent wrote, refuses a mutation document either
 way. The schema itself travels as a resource (`graphql://schema`, in SDL) and as the
 server's instructions, so an agent can write that document without another round
 trip.
-
-```moonbit nocheck
-test {
-  let open = @mcp.Mcp::of(
-    schema=schema,
-    resolvers=resolvers,
-    exposure={ prefix: "shop_", mutations: false, depth: 3, width: 20 },
-  )
-  let named = open.server(name="shop", version="1.0.0")
-  let _ = named
-}
-```
 
 A field that cannot be selected without an argument is left out of the default
 selection rather than sent with a value nobody chose, and a response carrying

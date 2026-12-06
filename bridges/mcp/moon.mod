@@ -22,7 +22,7 @@ description = "Model Context Protocol bridge for moonbitstack/moongql."
 source = "src"
 
 import {
-  "moonbitstack/moongql@0.11.2",
+  "moonbitstack/moongql@0.11.3",
   "moonbitstack/moonmcp@0.2.4",
   "moonbitstack/moonjson@0.5.2",
   "moonbitlang/async@0.22.11",
