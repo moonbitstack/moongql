@@ -40,7 +40,7 @@ jobs:
         run: |
           moon build --target js
           mkdir -p docs/engine
-          cp _build/js/debug/build/moonbitstack/moongql/examples/browser/browser.js docs/engine/moongql.js
+          cp _build/js/debug/build/examples/browser/browser.js docs/engine/moongql.js
 
       - name: Regenerate the API reference
         run: |
