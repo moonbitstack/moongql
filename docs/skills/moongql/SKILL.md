@@ -23,7 +23,7 @@ The parts you import by what you need:
 | `moonbitstack/moongql/schema` | Types and SDL, when only the schema is needed |
 | `moonbitstack/moongql/exec` | Execution alone, for a server whose transport is yours |
 | `moonbitstack/moongql/server` | `graphql_app`, the IDEs, the WebSocket protocol |
-| `moonbitstack/moongql/mcp` | The same schema as Model Context Protocol tools |
+| `moonbitstack/moongql-mcp` (`bridges/mcp`) | The same schema as Model Context Protocol tools |
 
 ## A schema, a resolver, an answer
 
@@ -161,7 +161,7 @@ the tool's name, its arguments become the tool's input schema, and what it answe
 is the field's value. Mutations are off unless they are asked for, and a
 `graphql_query` tool runs a document the agent wrote:
 
-```moonbit
+```moonbit nocheck
 let server = @mcp.Mcp::of(schema=schema, resolvers=resolvers).server(name="shop")
 // mount it: server.to_asgi(), or server.run_stdio()
 ```

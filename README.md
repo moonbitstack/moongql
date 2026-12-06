@@ -427,9 +427,8 @@ uses and no others. The root re-exports all of them, so `@moongql.Schema` and
 | `moongql/server` | the HTTP endpoint and graphql-transport-ws | `exec` and below, moonasgi |
 | `moongql/loader` | `DataLoader` | nothing |
 | `moongql/client` | a GraphQL client over HTTP | `lang`, moonfetch |
-| `moongql/orm` | a pooled database for resolvers: projection, attaching a list's children, a statement budget | `exec`, moonorm, moondb |
-| `moongql/orm/sqlite` | the same on SQLite | `orm`, moonsqlite (native) |
-| `moongql/mcp` | the schema offered to an agent as Model Context Protocol tools | `schema`, `exec`, moonmcp |
+| `moongql-orm` (`bridges/orm`) | a pooled database for resolvers: projection, attaching a list's children, a statement budget | `exec`, moonorm, moondb |
+| `moongql-mcp` (`bridges/mcp`) | the schema offered to an agent as Model Context Protocol tools | `schema`, `exec`, moonmcp |
 | `moongql/cmd/gql` | the generator behind the `#gql` annotations | moonast |
 | `moongql/cmd/sdl` | `moongql-sdl` on the command line: a document's schema, normalised | `schema` |
 
@@ -670,10 +669,10 @@ test {
 
 ## Database
 
-`@moongql/orm` puts a pool of connections behind a resolver, so a field asks for
+`moongql-orm` (`bridges/orm`) puts a pool of connections behind a resolver, so a field asks for
 rows instead of opening a connection:
 
-```moonbit native
+```moonbit nocheck
 test {
   let db = @orm.Database::new(() => @moonsqlite.SqliteDriver::open("blog.db"), max_size=8)
   let res = @moongql.Resolvers::new()
@@ -694,7 +693,7 @@ The N+1 problem is a shape, not a mistake: `{ posts { author { name } } }` runs
 others. The field that produced the list is the one that knows it, so it attaches
 the children in a single statement:
 
-```moonbit native
+```moonbit nocheck
 test {
   let db = @orm.Database::new(
     () => @moonsqlite.SqliteDriver::open("blog.db"),
@@ -992,7 +991,7 @@ arguments become the tool's input schema — a `id: ID!` is `{"type":"string"}` 
 required, an enum becomes a JSON Schema enum, an input object becomes an object —
 and what it answers is the field's value, selected two levels deep by default:
 
-```moonbit
+```moonbit nocheck
 test {
   let tools = @mcp.Mcp::of(schema=schema, resolvers=resolvers)
   let server = tools.server(name="shop")
@@ -1010,7 +1009,7 @@ way. The schema itself travels as a resource (`graphql://schema`, in SDL) and as
 server's instructions, so an agent can write that document without another round
 trip.
 
-```moonbit
+```moonbit nocheck
 test {
   let open = @mcp.Mcp::of(
     schema=schema,

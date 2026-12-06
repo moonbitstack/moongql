@@ -89,21 +89,18 @@ SECTIONS = [
     ("client", "client/client.mbt", "Client",
      "A GraphQL client over HTTP: the request body, the answer read back into "
      "errors, and a document checked before it is sent."),
-    ("orm-database", "orm/database.mbt", "Database",
+    ("orm-database", "../bridges/orm/src/database.mbt", "Database",
      "A pool of connections behind a resolver: one checked out per statement and "
      "given back on every path, a statement counter, and a session for a unit of "
      "work that spans several statements."),
-    ("orm-select", "orm/select.mbt", "Select and Projection",
+    ("orm-select", "../bridges/orm/src/select.mbt", "Select and Projection",
      "SQL built from the document's selection: only the columns asked for are "
      "fetched, plus the keys a child field needs; rows become JSON objects the "
      "default resolver can read."),
-    ("orm-attach", "orm/attach.mbt", "Attaching a List's Children",
+    ("orm-attach", "../bridges/orm/src/attach.mbt", "Attaching a List's Children",
      "One statement for a whole list's children: the field that produced the list "
      "fetches what its children need, so the child field costs nothing and the "
      "list does not cost N statements."),
-    ("orm-sqlite", "orm/sqlite/sqlite.mbt", "SQLite",
-     "The ORM layer on a real SQLite file: a pooled driver, a script runner for "
-     "the schema, and the native-only half of the integration."),
     ("dataloader", "loader/dataloader.mbt", "DataLoader",
      "Batch-and-cache loader for the N+1 problem: keys requested in a resolution "
      "pass are queued and deduped, then one dispatch runs the batch function over "
@@ -115,7 +112,7 @@ SECTIONS = [
      "arguments, defaults, description and deprecation, and every type name a link. "
      "Rendered from the schema the handler already holds, so the page fetches "
      "nothing and runs no operation."),
-    ("mcp", "mcp/mcp.mbt", "Model Context Protocol",
+    ("mcp", "../bridges/mcp/src/mcp.mbt", "Model Context Protocol",
      "The same schema offered to an agent: every root field becomes a tool whose "
      "input schema is built from the field's arguments, plus a graphql_query tool "
      "for documents the agent writes, the SDL as a resource, and an Exposure record "

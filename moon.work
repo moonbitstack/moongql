@@ -1,0 +1,5 @@
+members = [
+  ".",
+  "./bridges/orm",
+  "./bridges/mcp",
+]
