@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moongql</title><g fill="none" stroke="#c9a84c" stroke-width="3.2" stroke-linejoin="round"><path d="M32.00 7.00L53.65 19.50L53.65 44.50L32.00 57.00L10.35 44.50L10.35 19.50Z"/><path d="M32.00 7.00L53.65 44.50L10.35 44.50Z"/><path d="M53.65 19.50L32.00 57.00L10.35 19.50Z"/></g><circle cx="32.00" cy="7.00" r="3.4" fill="#eed89b"/><circle cx="53.65" cy="19.50" r="3.4" fill="#eed89b"/><circle cx="53.65" cy="44.50" r="3.4" fill="#eed89b"/><circle cx="32.00" cy="57.00" r="3.4" fill="#eed89b"/><circle cx="10.35" cy="44.50" r="3.4" fill="#eed89b"/><circle cx="10.35" cy="19.50" r="3.4" fill="#eed89b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>moongql</title>
+  <g fill="none" stroke="#c9a84c" stroke-width="3" stroke-linejoin="round">
+    <polygon points="32,7 53.6,19.5 53.6,44.5 32,57 10.4,44.5 10.4,19.5"/>
+    <polygon points="32,7 53.6,44.5 10.4,44.5"/>
+    <polygon points="53.6,19.5 32,57 10.4,19.5"/>
+  </g>
+  <g fill="#eed89b">
+    <circle cx="32" cy="7" r="3.6"/><circle cx="53.6" cy="19.5" r="3.6"/><circle cx="53.6" cy="44.5" r="3.6"/>
+    <circle cx="32" cy="57" r="3.6"/><circle cx="10.4" cy="44.5" r="3.6"/><circle cx="10.4" cy="19.5" r="3.6"/>
+  </g>
+</svg>
