@@ -9,3 +9,8 @@ import {
   "moonbitstack/moongql/server",
   "moonbitstack/moongql/loader",
 }
+
+import {
+  "moonbitstack/moondi",
+  "moonbitstack/moontest",
+} for "test"

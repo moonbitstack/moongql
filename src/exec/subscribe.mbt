@@ -221,6 +221,7 @@ pub fn create_source_event_stream(
     ctx: context,
     field_name: root_field.name,
     selection: exec.selection_keys(group),
+    di_scope: None,
   }
   let events = source(info) catch {
     FieldError(m) =>

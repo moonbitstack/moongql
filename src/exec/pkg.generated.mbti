@@ -4,6 +4,7 @@ package "moonbitstack/moongql/exec"
 import {
   "moonbitlang/async/aqueue",
   "moonbitlang/core/json",
+  "moonbitstack/moondi",
   "moonbitstack/moongql/lang",
   "moonbitstack/moongql/schema",
 }
@@ -61,10 +62,15 @@ pub(all) struct ResolveInfo {
   ctx : @json.Json
   field_name : String
   selection : Array[String]
+  mut di_scope : @moondi.Scope?
 }
 pub fn ResolveInfo::arg(Self, String) -> @json.Json
+pub fn ResolveInfo::di_scope(Self) -> @moondi.Scope?
 pub fn[T : FromGql] ResolveInfo::read(Self, String) -> T raise FieldError
 pub fn ResolveInfo::reads(Self, String) -> Bool
+#callsite(autofill(loc))
+pub fn[T] ResolveInfo::resolve(Self, @moondi.Key[T], loc~ : SourceLoc) -> T raise
+pub fn ResolveInfo::with_di_scope(Self, @moondi.Scope) -> Self
 
 pub struct Resolvers {
   map : Map[String, (ResolveInfo) -> @json.Json raise FieldError]

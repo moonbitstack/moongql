@@ -154,6 +154,7 @@ fn info_of(selection : Array[String]) -> @exec.ResolveInfo {
     ctx: Json::null(),
     field_name: "posts",
     selection,
+    di_scope: None,
   }
 }
 

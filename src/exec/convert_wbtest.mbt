@@ -60,6 +60,7 @@ test "ResolveInfo::read names the argument it refused" {
     ctx: Json::null(),
     field_name: "user",
     selection: [],
+    di_scope: None,
   }
   let id : Int64 = info.read("id")
   let missing : Int32? = info.read("absent")

@@ -1,6 +1,6 @@
 name = "moonbitstack/moongql"
 
-version = "0.12.1"
+version = "0.12.2"
 
 readme = "README.md"
 
@@ -47,6 +47,8 @@ import {
   "moonbitstack/moondb@0.4.0",
   "moonbitstack/moonorm@0.12.3",
   "moonbitstack/moonmcp@0.2.5",
+  "moonbitstack/moondi@0.0.1",
+  "moonbitstack/moontest@0.0.1",
 }
 
 source = "src"

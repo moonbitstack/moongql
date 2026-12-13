@@ -23,6 +23,34 @@ pub(all) struct ResolveInfo {
   ctx : Json
   field_name : String
   selection : Array[String]
+  mut di_scope : @moondi.Scope?
+}
+
+///|
+pub fn ResolveInfo::with_di_scope(
+  self : ResolveInfo,
+  scope : @moondi.Scope,
+) -> ResolveInfo {
+  self.di_scope = Some(scope)
+  self
+}
+
+///|
+pub fn ResolveInfo::di_scope(self : ResolveInfo) -> @moondi.Scope? {
+  self.di_scope
+}
+
+///|
+#callsite(autofill(loc))
+pub fn[T] ResolveInfo::resolve(
+  self : ResolveInfo,
+  key : @moondi.Key[T],
+  loc~ : SourceLoc,
+) -> T raise {
+  match self.di_scope {
+    Some(s) => s.get(key, loc~)
+    None => fail("ResolveInfo has no @moondi.Scope bound at \{loc}")
+  }
 }
 
 ///|
@@ -581,6 +609,7 @@ fn Exec::info_for(
     ctx: self.ctx,
     field_name: name,
     selection: self.selection_keys(fields),
+    di_scope: None,
   }
 }
 
