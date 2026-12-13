@@ -47,7 +47,6 @@ import {
   "moonbitstack/moondb@0.3.3",
   "moonbitstack/moonorm@0.12.2",
   "moonbitstack/moonmcp@0.2.4",
-  "moonbitstack/moonsqlite@0.4.3",
 }
 
 source = "src"
