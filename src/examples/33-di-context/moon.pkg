@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moondi",
+  "moonbitstack/moongql",
+}
+
+pkgtype(kind: "executable")

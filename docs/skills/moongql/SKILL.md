@@ -179,3 +179,8 @@ namespaces the tools when one program serves two schemas.
   awaiting a piece of postponed work is what the payload sequence is.
 - Validation runs inside `execute`. Run `@moongql.validate` yourself only when you
   want the errors before executing.
+
+
+## Formal invariants & testing
+
+`moonbitstack/moongql/laws` verifies query depth budgets (`remaining_query_depth`), complexity limits (`within_complexity`), and alias bounds (`clamp_alias_limit`) with `moon prove src/laws`. Wire GraphQL context & DataLoaders with `@moondi` (`src/examples/33-di-context`) and test with `@moontest`.
