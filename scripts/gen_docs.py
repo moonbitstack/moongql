@@ -413,7 +413,7 @@ def interface_names():
     """Every public name the compiler reports, per package interface."""
     names = set()
     paths = [ROOT / "src" / "pkg.generated.mbti"] + sorted(
-        p for p in (ROOT / "src").glob("*/pkg.generated.mbti")
+        p for p in (ROOT / "src").glob("*/pkg.generated.mbti") if p.parent.name != "laws"
     )
     for path in paths:
         for line in path.read_text(encoding="utf-8").splitlines():
