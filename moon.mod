@@ -1,6 +1,6 @@
 name = "moonbitstack/moongql"
 
-version = "0.12.3"
+version = "0.12.4"
 
 readme = "README.md"
 
@@ -37,18 +37,18 @@ keywords = [
 description = "Code-first GraphQL for MoonBit."
 
 import {
-  "moonbitstack/moonasgi@0.13.2",
+  "moonbitstack/moonasgi@0.13.3",
   "moonbitstack/moonjson@0.5.3",
   "moonbitstack/moonfetch@0.3.0",
   "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
   "moonbitlang/x@0.5.7",
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moondb@0.4.1",
-  "moonbitstack/moonorm@0.12.4",
-  "moonbitstack/moonmcp@0.2.6",
-  "moonbitstack/moondi@0.0.2",
-  "moonbitstack/moontest@0.0.2",
+  "moonbitstack/moondb@0.4.2",
+  "moonbitstack/moonorm@0.12.5",
+  "moonbitstack/moonmcp@0.2.7",
+  "moonbitstack/moondi@0.0.3",
+  "moonbitstack/moontest@0.0.3",
 }
 
 source = "src"
