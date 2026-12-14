@@ -3,4 +3,5 @@
 import {
   "moonbitstack/moongql/lang",
   "moonbitstack/moonjson",
+  "moonbitstack/moonmodel",
 }

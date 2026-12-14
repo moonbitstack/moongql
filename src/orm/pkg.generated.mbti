@@ -4,6 +4,7 @@ package "moonbitstack/moongql/orm"
 import {
   "moonbitlang/core/json",
   "moonbitstack/moondb",
+  "moonbitstack/moondb/apool",
   "moonbitstack/moondb/pool",
   "moonbitstack/moongql/exec",
   "moonbitstack/moonorm/query",
@@ -16,6 +17,21 @@ pub fn row_json(@moondb.Row) -> @json.Json
 // Errors
 
 // Types and methods
+pub struct AsyncDatabase[D] {
+  pool : @apool.AsyncPool[D]
+  dialect : @query.Dialect
+  mut issued : Int32
+}
+pub fn[D] AsyncDatabase::dialect(Self[D]) -> @query.Dialect
+pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::execute(Self[D], String, params? : Array[@moondb.Value]) -> @moondb.ExecResult raise @exec.FieldError
+pub fn[D] AsyncDatabase::issued(Self[D]) -> Int32
+pub fn[D] AsyncDatabase::new(@apool.AsyncPool[D], dialect? : @query.Dialect) -> Self[D]
+pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::rows(Self[D], String, params? : Array[@moondb.Value]) -> Array[@moondb.Row] raise @exec.FieldError
+pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::select(Self[D], @exec.ResolveInfo, String, Array[String], predicate? : String, params? : Array[@moondb.Value], order_by? : String, limit? : Int32, keep? : Array[String]) -> Array[@json.Json] raise @exec.FieldError
+pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::select_one(Self[D], @exec.ResolveInfo, String, Array[String], predicate~ : String, params? : Array[@moondb.Value], keep? : Array[String]) -> @json.Json? raise @exec.FieldError
+pub async fn[D : @moondb.AsyncDriver, R] AsyncDatabase::session(Self[D], async (@session.AsyncSession) -> R) -> R raise @exec.FieldError
+pub async fn[D : @moondb.AsyncDriver, R] AsyncDatabase::with_connection(Self[D], async (D) -> R) -> R raise @exec.FieldError
+
 pub struct Database[D] {
   pool : @pool.Pool[D]
   dialect : @query.Dialect

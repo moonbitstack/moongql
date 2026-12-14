@@ -4,6 +4,7 @@ package "moonbitstack/moongql/schema"
 import {
   "moonbitlang/core/json",
   "moonbitstack/moongql/lang",
+  "moonbitstack/moonmodel",
 }
 
 // Values
@@ -114,6 +115,7 @@ pub struct Schema {
   schema_directives : Array[AppliedDirective]
   directive_defs : Array[DirectiveDef]
 }
+pub fn Schema::add_model(Self, @moonmodel.Model, type_name? : String) -> ObjectType
 pub fn Schema::add_sdl(Self, String) -> Unit raise @lang.Refused
 pub fn Schema::all_directives(Self) -> Array[DirectiveDef]
 pub fn Schema::apply_field_directive(Self, String, String, AppliedDirective) -> Unit

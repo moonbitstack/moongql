@@ -93,6 +93,9 @@ SECTIONS = [
      "A pool of connections behind a resolver: one checked out per statement and "
      "given back on every path, a statement counter, and a session for a unit of "
      "work that spans several statements."),
+    ("orm-async-database", "orm/async_database.mbt", "AsyncDatabase",
+     "An async connection pool behind a resolver, backed by moondb/apool and "
+     "moonorm/session."),
     ("orm-select", "orm/select.mbt", "Select and Projection",
      "SQL built from the document's selection: only the columns asked for are "
      "fetched, plus the keys a child field needs; rows become JSON objects the "

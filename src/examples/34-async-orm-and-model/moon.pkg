@@ -1,0 +1,20 @@
+import {
+  "moonbitlang/async",
+  "moonbitstack/moondb",
+  "moonbitstack/moondb/apool",
+  "moonbitstack/moongql/exec",
+  "moonbitstack/moongql/orm",
+  "moonbitstack/moongql/schema",
+  "moonbitstack/moonmodel",
+}
+
+pkgtype(kind: "executable")
+
+warnings = "-29"
+
+options(
+  targets: {
+    "elsewhere.mbt": [ "wasm-gc" ],
+    "main.mbt": [ "native", "wasm", "js" ],
+  },
+)

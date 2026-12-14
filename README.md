@@ -146,7 +146,7 @@ generated schema against the same schema written by hand.
 Wire the generator into the build once. In `moon.mod`:
 
 ```
-rule(name: "gql", command: "moonx moonbitstack/moongql/cmd/gql@0.12.4 -C \"$mod_dir\" \"$input\" -o \"$output\"")
+rule(name: "gql", command: "moonx moonbitstack/moongql/cmd/gql@0.12.5 -C \"$mod_dir\" \"$input\" -o \"$output\"")
 ```
 
 and in the `moon.pkg` of the package holding the declarations:
@@ -693,6 +693,12 @@ synchronous, so on SQLite a query occupies the one event loop while it runs: the
 pool bounds how many connections exist, not how many queries overlap. Overlapping
 needs a driver and a session that wait; the structure here does not change when
 they arrive.
+
+`AsyncDatabase` (`@orm.AsyncDatabase::new`) wraps `@apool.AsyncPool[D]` and
+`@session.AsyncSession` with the same `session`, `with_connection`, `rows`,
+`execute`, `select`, and `select_one` surface for async drivers, while
+`Schema::add_model` projects a `@moonmodel.Model` directly into a GraphQL
+`ObjectType`. See [`34-async-orm-and-model`](src/examples/34-async-orm-and-model/).
 
 ## HTTP endpoint
 

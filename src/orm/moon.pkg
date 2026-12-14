@@ -6,7 +6,9 @@ import {
   "moonbitstack/moonorm",
   "moonbitstack/moonorm/query",
   "moonbitstack/moondb",
+  "moonbitstack/moondb/apool",
   "moonbitstack/moondb/pool",
+  "moonbitstack/moonorm/session",
 }
 
 import {
@@ -17,5 +19,8 @@ import {
 warnings = "-unused_package"
 
 options(
-  targets: { "orm_wbtest.mbt": [ "native", "wasm", "js" ] },
+  targets: {
+    "async_orm_wbtest.mbt": [ "native", "wasm", "js" ],
+    "orm_wbtest.mbt": [ "native", "wasm", "js" ],
+  },
 )
