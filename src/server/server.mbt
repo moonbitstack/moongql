@@ -178,19 +178,8 @@ fn wire_response(wire : Wire, body : Json) -> @moonasgi.Response {
 }
 
 ///|
-/// Percent-decode one query-string component, with `+` meaning a space as
-/// `application/x-www-form-urlencoded` requires.
-fn url_decode(s : String) -> String {
-  let spaced = StringBuilder()
-  for c in s {
-    spaced.write_char(if c == '+' { ' ' } else { c })
-  }
-  @utf8.decode_lossy(@moonasgi.percent_decode(spaced.to_string())[:])
-}
-
-///|
-/// Decode a URL query string into its parameters. A repeated name keeps the first
-/// value, since every GraphQL request parameter is single-valued.
+/// Percent-decode one query-string component using `moonurl.unescape`, with `+`
+/// mapped to space as `application/x-www-form-urlencoded` requires.
 fn query_params(qs : Bytes) -> Map[String, String] {
   let out : Map[String, String] = Map([])
   for pair in split_on(@utf8.decode_lossy(qs[:]), '&') {
@@ -198,12 +187,17 @@ fn query_params(qs : Bytes) -> Map[String, String] {
       continue
     }
     let cut = split_on(pair, '=')
-    let name = url_decode(cut[0])
-    let value = if cut.length() > 1 {
-      url_decode(cut[1:].join("="))
-    } else {
-      ""
+    let decode = fn(s : String) -> String {
+      let spaced = StringBuilder()
+      for c in s {
+        spaced.write_char(if c == '+' { ' ' } else { c })
+      }
+      @utf8.decode_lossy(
+        @moonurl.unescape(@utf8.encode(spaced.to_string())[:])[:],
+      )
     }
+    let name = decode(cut[0])
+    let value = if cut.length() > 1 { decode(cut[1:].join("=")) } else { "" }
     if out.get(name) is None {
       out[name] = value
     }
@@ -250,21 +244,78 @@ fn read_request(
 }
 
 ///|
+fn read_extensions(body : Json) -> Map[String, Json] {
+  match body {
+    Object(m) =>
+      match m.get("extensions") {
+        Some(Object(ext)) => ext
+        _ => Map([])
+      }
+    _ => Map([])
+  }
+}
+
+///|
+fn parse_extensions_param(
+  params : Map[String, String],
+) -> Result[Map[String, Json], String] {
+  match params.get("extensions") {
+    None => Ok(Map([]))
+    Some(text) =>
+      match
+        (@moonjson.loads(text, @moonjson.strict) catch {
+          _ => return Err("The 'extensions' parameter is not valid JSON")
+        }) {
+        Object(m) => Ok(m)
+        _ => Err("The 'extensions' parameter must be an object")
+      }
+  }
+}
+
+///|
 /// Run one GraphQL request out of a parsed body, or report the request-level
 /// failure that stops it.
 fn run_body(
   schema : @schema.Schema,
   resolvers : @exec.Resolvers,
   body : Json,
+  cache? : QueryCache,
 ) -> Result[Json, String] {
-  let (query, variables, operation_name) = match read_request(body) {
+  let (raw_query, variables, operation_name) = match read_request(body) {
     Ok(r) => r
     Err(m) => return Err(m)
   }
+  let query = match cache {
+    None => raw_query
+    Some(c) =>
+      match c.resolve_apq(raw_query, read_extensions(body)) {
+        Ok(q) => q
+        Err(err) => return Ok(@exec.build_response(None, [err]))
+      }
+  }
   match query {
     None => Err("No GraphQL query found in request body")
-    Some(q) =>
+    Some(q) => {
+      match cache {
+        Some(c) =>
+          ignore(
+            c.parse_sync(q) catch {
+              _ =>
+                return Ok(
+                  @exec.execute(
+                    schema,
+                    resolvers,
+                    q,
+                    variables~,
+                    operation_name?,
+                  ),
+                )
+            },
+          )
+        None => ()
+      }
       Ok(@exec.execute(schema, resolvers, q, variables~, operation_name?))
+    }
   }
 }
 
@@ -279,6 +330,7 @@ fn get_request(
   wire : Wire,
   params : Map[String, String],
   query : String,
+  cache? : QueryCache,
 ) -> @moonasgi.Response {
   let operation_name : String? = params.get("operationName")
   let variables : Map[String, Json] = match params.get("variables") {
@@ -294,6 +346,12 @@ fn get_request(
         Object(m) => m
         _ => Map([])
       }
+  }
+  match cache {
+    Some(c) => {
+      let _ : @lang.Document? = Some(c.parse_sync(query)) catch { _ => None }
+    }
+    None => ()
   }
   // A parse or validation failure falls through to `execute`, which reports it
   // once in the response body rather than as a transport error.
@@ -320,6 +378,7 @@ fn post_request(
   resolvers : @exec.Resolvers,
   wire : Wire,
   req : @moonasgi.Request,
+  cache? : QueryCache,
 ) -> @moonasgi.Response {
   match req_header(req, "content-type") {
     None =>
@@ -345,7 +404,7 @@ fn post_request(
       let results : Array[Json] = []
       for item in items {
         results.push(
-          match run_body(schema, resolvers, item) {
+          match run_body(schema, resolvers, item, cache?) {
             Ok(r) => r
             Err(m) => @exec.build_response(None, [@lang.GqlError::msg(m)])
           },
@@ -354,7 +413,7 @@ fn post_request(
       wire_response(wire, Json(results))
     }
     _ =>
-      match run_body(schema, resolvers, body) {
+      match run_body(schema, resolvers, body, cache?) {
         Ok(r) => wire_response(wire, r)
         Err(m) => error_response(400, m)
       }
@@ -379,6 +438,7 @@ pub fn graphql_handler(
   resolvers : @exec.Resolvers,
   path~ : String = "/graphql",
   ide~ : Ide = site,
+  cache? : QueryCache,
 ) -> @moonasgi.Handler {
   fn(req : @moonasgi.Request) -> @moonasgi.Response {
     if req.path != path {
@@ -394,8 +454,22 @@ pub fn graphql_handler(
     match req.http_method {
       "GET" | "HEAD" => {
         let params = query_params(req.query_string)
-        match params.get("query") {
-          Some(q) => get_request(schema, resolvers, wire, params, q)
+        let resolved : String? = match cache {
+          None => params.get("query")
+          Some(c) => {
+            let exts = match parse_extensions_param(params) {
+              Ok(m) => m
+              Err(msg) => return error_response(400, msg)
+            }
+            match c.resolve_apq(params.get("query"), exts) {
+              Ok(q) => q
+              Err(err) =>
+                return wire_response(wire, @exec.build_response(None, [err]))
+            }
+          }
+        }
+        match resolved {
+          Some(q) => get_request(schema, resolvers, wire, params, q, cache?)
           None =>
             if ide.is_off() {
               error_response(405, "Method Not Allowed")
@@ -408,7 +482,7 @@ pub fn graphql_handler(
             }
         }
       }
-      "POST" => post_request(schema, resolvers, wire, req)
+      "POST" => post_request(schema, resolvers, wire, req, cache?)
       _ => error_response(405, "Method Not Allowed")
     }
   }

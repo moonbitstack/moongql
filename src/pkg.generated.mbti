@@ -35,9 +35,9 @@ pub let graphiql : @server.Ide
 
 pub fn graphiql_html(endpoint? : String) -> String
 
-pub fn graphql_app(@schema.Schema, @exec.Resolvers, path? : String, ide? : @server.Ide, limits? : @exec.Limits) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+pub fn graphql_app(@schema.Schema, @exec.Resolvers, path? : String, ide? : @server.Ide, limits? : @exec.Limits, cache? : @server.QueryCache) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
-pub fn graphql_handler(@schema.Schema, @exec.Resolvers, path? : String, ide? : @server.Ide) -> (@http.Request) -> @http.Response
+pub fn graphql_handler(@schema.Schema, @exec.Resolvers, path? : String, ide? : @server.Ide, cache? : @server.QueryCache) -> (@http.Request) -> @http.Response
 
 pub fn graphql_ws_app(@schema.Schema, @exec.Resolvers, @exec.Subscribers, root_value? : @json.Json, context? : @json.Json, path? : String, limits? : @exec.Limits) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 

@@ -7,7 +7,10 @@ import {
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonasgi/ws",
   "moonbitstack/moongql/exec",
+  "moonbitstack/moongql/lang",
   "moonbitstack/moongql/schema",
+  "moonbitstack/moonkart",
+  "moonbitstack/moonkart/concurrent",
 }
 
 // Values
@@ -19,9 +22,9 @@ pub let graphiql : Ide
 
 pub fn graphiql_html(endpoint? : String) -> String
 
-pub fn graphql_app(@schema.Schema, @exec.Resolvers, path? : String, ide? : Ide, limits? : @exec.Limits) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+pub fn graphql_app(@schema.Schema, @exec.Resolvers, path? : String, ide? : Ide, limits? : @exec.Limits, cache? : QueryCache) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
-pub fn graphql_handler(@schema.Schema, @exec.Resolvers, path? : String, ide? : Ide) -> (@http.Request) -> @http.Response
+pub fn graphql_handler(@schema.Schema, @exec.Resolvers, path? : String, ide? : Ide, cache? : QueryCache) -> (@http.Request) -> @http.Response
 
 pub fn graphql_ws_app(@schema.Schema, @exec.Resolvers, @exec.Subscribers, root_value? : @json.Json, context? : @json.Json, path? : String, limits? : @exec.Limits) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
@@ -84,6 +87,19 @@ pub(all) enum IdeKind {
 }
 pub fn IdeKind::equal(Self, Self) -> Bool
 pub fn IdeKind::not_equal(Self, Self) -> Bool
+
+pub struct QueryCache {
+  persisted : @concurrent.AsyncCache[String, String]
+  parsed : @concurrent.AsyncCache[String, @lang.Document]
+  verify_hash : ((String, String) -> Bool)?
+}
+pub fn QueryCache::apq_stats(Self) -> @moonkart.CacheStats
+pub fn QueryCache::invalidate_all(Self) -> Unit
+pub fn QueryCache::new(apq_cap? : Int64, parse_cap? : Int64, ttl_ms? : Int64, clock? : () -> Int64, verify_hash? : (String, String) -> Bool) -> Self
+pub async fn QueryCache::parse_cached(Self, String) -> @lang.Document
+pub fn QueryCache::parse_stats(Self) -> @moonkart.CacheStats
+pub fn QueryCache::parse_sync(Self, String) -> @lang.Document raise
+pub fn QueryCache::resolve_apq(Self, String?, Map[String, @json.Json]) -> Result[String?, @lang.GqlError]
 
 // Type aliases
 

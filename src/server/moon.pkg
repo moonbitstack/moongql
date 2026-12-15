@@ -10,6 +10,9 @@ import {
   "moonbitstack/moonasgi/ws",
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonjson",
+  "moonbitstack/moonkart",
+  "moonbitstack/moonkart/concurrent",
+  "moonbitstack/moonurl",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/async",
 }
@@ -24,6 +27,7 @@ warnings = "-unused_package"
 options(
   targets: {
     "app_wbtest.mbt": [ "native", "wasm", "js" ],
+    "apq_wbtest.mbt": [ "native", "wasm", "js" ],
     "ws_app_wbtest.mbt": [ "native", "wasm", "js" ],
   },
 )

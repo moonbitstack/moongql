@@ -99,6 +99,7 @@ pub fn graphql_app(
   path~ : String = "/graphql",
   ide~ : Ide = site,
   limits~ : @exec.Limits = @exec.limits,
+  cache? : QueryCache,
 ) -> @moonasgi.AsgiApp {
   async fn(scope, receive, send) {
     let http = match scope {
@@ -130,8 +131,23 @@ pub fn graphql_app(
     match http.http_method {
       "GET" | "HEAD" => {
         let params = query_params(http.query_string)
-        match params.get("query") {
-          Some(q) => run_get(schema, resolvers, wire, params, q, send, limits)
+        let resolved : String? = match cache {
+          None => params.get("query")
+          Some(c) => {
+            let exts = match parse_extensions_param(params) {
+              Ok(m) => m
+              Err(msg) => return reply(send, 400, msg)
+            }
+            match c.resolve_apq(params.get("query"), exts) {
+              Ok(q) => q
+              Err(err) =>
+                return send_json(send, wire, @exec.build_response(None, [err]))
+            }
+          }
+        }
+        match resolved {
+          Some(q) =>
+            run_get(schema, resolvers, wire, params, q, send, limits, cache?)
           None =>
             if ide.is_off() {
               reply(send, 405, "Method Not Allowed")
@@ -160,7 +176,16 @@ pub fn graphql_app(
                 "Unsupported Content-Type '" + media_type(ct) + "'",
               )
             } else {
-              read_body(receive, send, schema, resolvers, wire, accept, limits)
+              read_body(
+                receive,
+                send,
+                schema,
+                resolvers,
+                wire,
+                accept,
+                limits,
+                cache?,
+              )
             }
         }
       _ => reply(send, 405, "Method Not Allowed")
@@ -178,6 +203,7 @@ async fn read_body(
   wire : Wire,
   accept : String?,
   limits : @exec.Limits,
+  cache? : QueryCache,
 ) -> Unit {
   let buf : Array[Byte] = []
   let mut more = true
@@ -206,10 +232,27 @@ async fn read_body(
         let results : Array[Json] = []
         for item in items {
           match read_request(item) {
-            Ok((query, vars, op_name)) =>
-              results.push(
-                run_one(schema, resolvers, query, vars, op_name, limits),
-              )
+            Ok((raw_q, vars, op_name)) => {
+              let resolved = match cache {
+                None => Ok(raw_q)
+                Some(c) => c.resolve_apq(raw_q, read_extensions(item))
+              }
+              match resolved {
+                Err(err) => results.push(@exec.build_response(None, [err]))
+                Ok(query) =>
+                  results.push(
+                    run_one(
+                      schema,
+                      resolvers,
+                      query,
+                      vars,
+                      op_name,
+                      limits,
+                      cache?,
+                    ),
+                  )
+              }
+            }
             Err(m) => return reply(send, 400, m)
           }
         }
@@ -221,30 +264,55 @@ async fn read_body(
       // `errors` as a field failure.
       match read_request(body) {
         Err(m) => reply(send, 400, m)
-        Ok((None, _, _)) =>
-          // No document is a request error: no operation ran, so there is no
-          // result to report, and 400 is what tells the client its request is
-          // malformed rather than its query wrong.
-          reply(send, 400, no_query_message())
-        Ok((Some(q), vars, op_name)) =>
-          if wants_incremental(accept) {
-            incremental(
-              send,
-              Some(q),
-              vars,
-              op_name,
-              schema,
-              resolvers,
-              accept,
-              limits,
-            )
-          } else {
-            send_json(
-              send,
-              wire,
-              run_one(schema, resolvers, Some(q), vars, op_name, limits),
-            )
+        Ok((raw_q, vars, op_name)) => {
+          let query = match cache {
+            None => raw_q
+            Some(c) =>
+              match c.resolve_apq(raw_q, read_extensions(body)) {
+                Ok(q) => q
+                Err(err) =>
+                  return send_json(
+                    send,
+                    wire,
+                    @exec.build_response(None, [err]),
+                  )
+              }
           }
+          match query {
+            None =>
+              // No document is a request error: no operation ran, so there is no
+              // result to report, and 400 is what tells the client its request is
+              // malformed rather than its query wrong.
+              reply(send, 400, no_query_message())
+            Some(q) =>
+              if wants_incremental(accept) {
+                incremental(
+                  send,
+                  Some(q),
+                  vars,
+                  op_name,
+                  schema,
+                  resolvers,
+                  accept,
+                  limits,
+                )
+              } else {
+                send_json(
+                  send,
+                  wire,
+                  run_one(
+                    schema,
+                    resolvers,
+                    Some(q),
+                    vars,
+                    op_name,
+                    limits,
+                    cache?,
+                  ),
+                )
+              }
+          }
+        }
       }
   }
 }
@@ -258,11 +326,29 @@ async fn run_one(
   variables : Map[String, Json],
   operation_name : String?,
   limits : @exec.Limits,
+  cache? : QueryCache,
 ) -> Json {
   match query {
     None =>
       @exec.build_response(None, [@lang.GqlError::msg(no_query_message())])
-    Some(q) =>
+    Some(q) => {
+      match cache {
+        Some(c) =>
+          ignore(
+            c.parse_cached(q) catch {
+              _ =>
+                return @exec.execute_async(
+                  schema,
+                  resolvers,
+                  q,
+                  variables~,
+                  operation_name?,
+                  limits~,
+                )
+            },
+          )
+        None => ()
+      }
       @exec.execute_async(
         schema,
         resolvers,
@@ -271,6 +357,7 @@ async fn run_one(
         operation_name?,
         limits~,
       )
+    }
   }
 }
 
@@ -291,6 +378,7 @@ async fn run_get(
   query : String,
   send : @moonasgi.Send,
   limits : @exec.Limits,
+  cache? : QueryCache,
 ) -> Unit {
   let operation_name : String? = params.get("operationName")
   let variables : Map[String, Json] = match params.get("variables") {
@@ -312,6 +400,12 @@ async fn run_get(
     return reply(
       send, 405, "GET supports query operations only; use POST for a mutation or subscription",
     )
+  }
+  match cache {
+    Some(c) => {
+      let _ : @lang.Document? = Some(c.parse_cached(query)) catch { _ => None }
+    }
+    None => ()
   }
   let result = @exec.execute_async(
     schema,
