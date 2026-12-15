@@ -106,6 +106,9 @@ let app = @moongql.graphql_app(schema, resolvers)
 // @mooncat.serve(app, port=12000)
 ```
 
+Pass `cache=@server.QueryCache::new()` to enable APQ v1 (`extensions.persistedQuery`)
+and parsed-document caching (`apq_stats()`, `parse_stats()`, `invalidate_all()`).
+
 A `GET` without a `?query=` serves a page: the library's own IDE by default, or
 `@moongql.graphiql`, `@moongql.apollo_sandbox`, `@moongql.altair`, the schema
 reference at `@moongql.reference`, or `@moongql.off`. The reference is rendered

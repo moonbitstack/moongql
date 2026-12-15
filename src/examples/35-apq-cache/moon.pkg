@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moongql",
+  "moonbitstack/moongql/server",
+  "moonbitstack/moonasgi",
+  "moonbitstack/moonjson",
+  "moonbitlang/core/encoding/utf8",
+}
+
+pkgtype(kind: "executable")
