@@ -109,7 +109,7 @@ pub fn Mcp::attach(self : Mcp, server : @moonmcp.Server) -> Unit {
   let tool = @moonmcp.Tool::new(
     query_tool,
     parameters=document_schema(),
-    run_fn=async fn(args) raise @moonmcp.FastMCPError {
+    run_fn=async fn(args) raise @moonmcp.McpError {
       let value = self.run_document(args, writes~) catch {
         e =>
           return @moonmcp.ToolResult::new(
@@ -146,7 +146,7 @@ fn Mcp::add_tool(
   let tool = @moonmcp.Tool::new(
     self.exposure.prefix + field.name,
     parameters=self.input_schema(field),
-    run_fn=async fn(args) raise @moonmcp.FastMCPError {
+    run_fn=async fn(args) raise @moonmcp.McpError {
       let value = self.answer(root, field, args) catch {
         e =>
           return @moonmcp.ToolResult::new(
@@ -167,7 +167,7 @@ fn Mcp::add_tool(
 /// What a tool call answers: the JSON as the model reads it, marked as an error
 /// when the response carries one — a GraphQL response with `errors` is a failed
 /// call, and a client that reads `isError` should see it that way.
-fn tool_result(value : Json) -> @moonmcp.ToolResult raise @moonmcp.FastMCPError {
+fn tool_result(value : Json) -> @moonmcp.ToolResult raise @moonmcp.McpError {
   let text = @moonjson.dumps(value)
   match value {
     Object(m) => {
