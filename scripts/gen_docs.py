@@ -39,7 +39,7 @@ SECTIONS = [
      "arguments exist, leaf vs composite selection sets, fragment spreads and "
      "type conditions resolve, and referenced variables are defined. Errors are "
      "collected, not raised."),
-    ("validate_rules", "valid/validate_rules.mbt", "Validation Rules",
+    ("validate_rules", "valid/rules.mbt", "Validation Rules",
      "The document-level slice of the GraphQL validation table (spec §5): operation-name "
      "uniqueness and lone anonymous operation, fragment-name uniqueness, "
      "no-unused-fragments, fragment-spread cycle detection, and the variable-use "
@@ -55,7 +55,7 @@ SECTIONS = [
      "with a resolver map ((ResolveInfo) -> Json keyed by \"Type.field\"), "
      "supporting variables, aliases, fragments, @skip/@include, non-null error "
      "propagation and list/object results — returning { data, errors } as JSON."),
-    ("execute_async", "exec/execute_async.mbt", "Asynchronous Execution",
+    ("execute_async", "exec/async.mbt", "Asynchronous Execution",
      "The same document resolved by resolvers that wait: sibling fields run "
      "concurrently, mutation roots serially, and @defer / @stream postpone work "
      "into later payloads."),
@@ -80,10 +80,10 @@ SECTIONS = [
      "stream (a pull source returning Array[Json]) and returns the ordered "
      "{ data, errors } payloads a client receives — the sync core the async "
      "WebSocket variant wraps."),
-    ("ws_live", "server/ws_live.mbt", "Live WebSocket Endpoint",
+    ("ws_live", "server/live.mbt", "Live WebSocket Endpoint",
      "graphql-transport-ws over a real socket: a task per running subscription, "
      "each event written as it arrives."),
-    ("async_app", "server/async_app.mbt", "Asynchronous Endpoint",
+    ("async_app", "server/async.mbt", "Asynchronous Endpoint",
      "The ASGI application that runs the async engine, and answers in multipart "
      "when the client asks for incremental delivery."),
     ("client", "client/client.mbt", "Client",
@@ -93,7 +93,7 @@ SECTIONS = [
      "A pool of connections behind a resolver: one checked out per statement and "
      "given back on every path, a statement counter, and a session for a unit of "
      "work that spans several statements."),
-    ("orm-async-database", "orm/async_database.mbt", "AsyncDatabase",
+    ("orm-async-database", "orm/async.mbt", "AsyncDatabase",
      "An async connection pool behind a resolver, backed by moondb/apool and "
      "moonorm/session."),
     ("orm-select", "orm/select.mbt", "Select and Projection",
@@ -144,7 +144,7 @@ SECTIONS = [
      "interface implementation consistency, union members, enum values, directive "
      "definitions and the root operation types. One message per problem, empty "
      "when the schema holds."),
-    ("of_sdl", "schema/parse_sdl.mbt", "Reading SDL",
+    ("of_sdl", "schema/sdl.mbt", "Reading SDL",
      "The other direction: build a Schema from SDL text. print-then-parse is a "
      "round trip, so a schema written as SDL and the same schema built in code "
      "print identically; a definition that stops mid-way reports the line and "

@@ -6,4 +6,6 @@ test "moongql formal laws" {
   assert_eq(@laws.clamp_alias_limit(-1), 0)
   assert_eq(@laws.clamp_alias_limit(999), 256)
   assert_eq(@laws.clamp_alias_limit(16), 16)
+  assert_eq(@laws.zero_depth_full_budget(15), 15)
+  assert_eq(@laws.zero_depth_full_budget(0), 0)
 }

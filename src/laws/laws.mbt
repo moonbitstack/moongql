@@ -29,3 +29,13 @@ pub fn clamp_alias_limit(
     aliases
   }
 }
+
+///|
+pub fn zero_depth_full_budget(
+  max_depth : Int32,
+) -> Int32 where {
+  proof_require: max_depth >= 0 && max_depth <= 1000000,
+  proof_ensure: r => r == max_depth,
+} {
+  max_depth - 0
+}
