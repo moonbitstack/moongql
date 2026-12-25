@@ -34,6 +34,7 @@ pub using @lang {
 
 ///|
 pub using @schema {
+  trait ScalarCodec,
   type AppliedDirective,
   type DirectiveDef,
   type EnumType,

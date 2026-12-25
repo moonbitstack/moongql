@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moongql/schema"
 
 import {
@@ -136,6 +136,7 @@ pub fn Schema::object(Self, String, description? : String) -> ObjectType
 pub fn Schema::of_sdl(String) -> Self raise @lang.Refused
 pub fn Schema::scalar(Self, String, serialize? : (@json.Json) -> @json.Json, parse_value? : (@json.Json) -> @json.Json, spec_url? : String, description? : String) -> Unit
 pub fn Schema::scalar_by_name(Self, String) -> ScalarType?
+pub fn[C : ScalarCodec] Schema::scalar_codec(Self, C, spec_url? : String, description? : String) -> Unit
 pub fn Schema::set_mutation(Self, String) -> Unit
 pub fn Schema::set_subscription(Self, String) -> Unit
 pub fn Schema::to_sdl(Self) -> String
@@ -164,3 +165,8 @@ pub(all) struct UnionType {
 pub type FieldDirectiveHook = (@json.Json, Map[String, @json.Json]) -> @json.Json
 
 // Traits
+pub(open) trait ScalarCodec {
+  fn scalar_name(Self) -> String
+  fn serialize(Self, @json.Json) -> @json.Json
+  fn parse_value(Self, @json.Json) -> @json.Json
+}
