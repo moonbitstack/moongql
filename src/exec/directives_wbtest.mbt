@@ -154,3 +154,108 @@ test "directive repeatability is enforced" {
   ).stringify()
   assert_eq(repeat.contains("can only be used once"), false)
 }
+
+///|
+struct UpperDirective {}
+
+///|
+impl DirectiveHandler for UpperDirective with fn transform(
+  _self,
+  _info,
+  _args,
+  value,
+) -> Json raise FieldError {
+  match value {
+    String(s) => Json(s.to_upper())
+    other => other
+  }
+}
+
+///|
+struct MaskDirective {
+  replacement : String
+}
+
+///|
+impl DirectiveHandler for MaskDirective with fn transform(
+  self,
+  _info,
+  args,
+  value,
+) -> Json raise FieldError {
+  match args.get("reject") {
+    Some(True) => raise FieldError("masked field rejected")
+    _ => ()
+  }
+  match value {
+    String(_) =>
+      match args.get("with") {
+        Some(String(r)) => Json(r)
+        _ => Json(self.replacement)
+      }
+    other => other
+  }
+}
+
+///|
+test "DirectiveHandler transforms resolved field values and propagates FieldError" {
+  let s = @schema.Schema::new()
+  let q = s.object("Query")
+  q.field("name", NonNull(@schema.Scalar("String")))
+  q.field("secret", @schema.Scalar("String"))
+  s.directive("upper", locations=["FIELD"])
+  s.directive("mask", locations=["FIELD"], args=[
+    ("with", @schema.Scalar("String")),
+    ("reject", @schema.Scalar("Boolean")),
+  ])
+  let r = Resolvers::new()
+  r.field("Query", "name", _info => Json("alice"))
+  r.field("Query", "secret", _info => Json("top-secret"))
+  r.directive("upper", UpperDirective::{ })
+  r.directive("mask", MaskDirective::{ replacement: "***", })
+
+  assert_eq(
+    execute(
+      s,
+      r,
+      (
+        #|{ name @upper secret @mask }
+      ),
+    ).stringify(),
+    (
+      #|{"data":{"name":"ALICE","secret":"***"}}
+    ),
+  )
+  assert_eq(
+    execute(
+      s,
+      r,
+      (
+        #|{ secret @mask(with: "REDACTED") }
+      ),
+    ).stringify(),
+    (
+      #|{"data":{"secret":"REDACTED"}}
+    ),
+  )
+  let rejected = execute(
+    s,
+    r,
+    (
+      #|{ secret @mask(reject: true) }
+    ),
+  ).stringify()
+  assert_true(rejected.contains("masked field rejected"))
+  assert_true(rejected.contains("\"secret\":null"))
+
+  // Non-null field error from DirectiveHandler bubbles to data: null.
+  let bubbled = execute(
+    s,
+    r,
+    (
+      #|{ name @mask(reject: true) }
+    ),
+  ).stringify()
+  assert_true(bubbled.contains("masked field rejected"))
+  assert_true(bubbled.contains("\"data\":null"))
+}

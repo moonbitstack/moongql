@@ -160,6 +160,8 @@ pub using @lang {type Value}
 
 pub using @lang {type VariableDefinition}
 
+pub using @exec {trait DirectiveHandler}
+
 pub using @exec {trait Extension}
 
 pub using @exec {trait FromGql}

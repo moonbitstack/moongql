@@ -97,6 +97,7 @@ pub struct Resolvers {
   async_map : Map[String, async (ResolveInfo) -> Json]
   permissions : Map[String, (ResolveInfo) -> Bool]
   extensions : Array[&Extension]
+  directives : Map[String, &DirectiveHandler]
   type_hooks : Map[String, (Json, Json) -> String?]
   instance_hooks : Map[String, (Json, Json) -> Bool]
 }
@@ -109,6 +110,7 @@ pub fn Resolvers::new() -> Resolvers {
     async_map: Map([]),
     permissions: Map([]),
     extensions: [],
+    directives: Map([]),
     type_hooks: Map([]),
     instance_hooks: Map([]),
   }
@@ -1071,7 +1073,20 @@ fn Exec::execute_field(
             Json::null()
           }
       }
-      self.apply_exec_directives(first.directives, self.post_field(info, value))
+      let post = self.apply_exec_directives(
+        first.directives,
+        self.post_field(info, value),
+      )
+      let (final_val, failed) = self.apply_directive_handlers(
+        first.directives,
+        info,
+        path,
+        post,
+      )
+      if failed && ftype is NonNull(_) {
+        raise NullBubble
+      }
+      final_val
     }
   }
 }

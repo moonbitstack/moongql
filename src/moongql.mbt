@@ -53,6 +53,7 @@ pub using @valid {validate}
 
 ///|
 pub using @exec {
+  trait DirectiveHandler,
   trait Extension,
   trait FromGql,
   trait ToGql,

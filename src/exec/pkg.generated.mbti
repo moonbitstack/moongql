@@ -77,9 +77,11 @@ pub struct Resolvers {
   async_map : Map[String, async (ResolveInfo) -> @json.Json]
   permissions : Map[String, (ResolveInfo) -> Bool]
   extensions : Array[&Extension]
+  directives : Map[String, &DirectiveHandler]
   type_hooks : Map[String, (@json.Json, @json.Json) -> String?]
   instance_hooks : Map[String, (@json.Json, @json.Json) -> Bool]
 }
+pub fn Resolvers::directive(Self, String, &DirectiveHandler) -> Unit
 pub fn Resolvers::field(Self, String, String, (ResolveInfo) -> @json.Json raise FieldError) -> Unit
 pub fn Resolvers::field_async(Self, String, String, async (ResolveInfo) -> @json.Json) -> Unit
 pub fn Resolvers::hook(Self, &Extension) -> Unit
@@ -119,6 +121,10 @@ pub(all) enum SubscriptionResult {
 // Type aliases
 
 // Traits
+pub(open) trait DirectiveHandler {
+  fn transform(Self, ResolveInfo, Map[String, @json.Json], @json.Json) -> @json.Json raise FieldError
+}
+
 pub(open) trait Extension {
   fn on_field(Self, ResolveInfo) -> Unit raise FieldError
   fn on_result(Self, ResolveInfo, @json.Json) -> @json.Json

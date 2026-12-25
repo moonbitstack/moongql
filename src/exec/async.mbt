@@ -689,16 +689,24 @@ async fn Exec::execute_field_async(
         }
       }
       match self.complete_async(ftype, raw, fields, path, limits) {
-        Value(value) =>
+        Value(value) => {
+          let post = self.apply_exec_directives(
+            first.directives,
+            self.post_field(info, value),
+          )
+          let (final_val, failed) = self.apply_directive_handlers(
+            first.directives,
+            info,
+            path,
+            post,
+          )
           {
-            value: self.apply_exec_directives(
-              first.directives,
-              self.post_field(info, value),
-            ),
+            value: final_val,
             errors: self.errors,
             pending: self.pending,
-            bubble: false,
+            bubble: failed && ftype is NonNull(_),
           }
+        }
         // A bubble out of a nullable field's sub-selection nulls that field and
         // stops there; only a non-null field passes it up (§6.4.3).
         Bubbled =>

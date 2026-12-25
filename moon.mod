@@ -1,6 +1,6 @@
 name = "moonbitstack/moongql"
 
-version = "0.14.1"
+version = "0.15.0"
 
 readme = "README.md"
 
@@ -49,7 +49,7 @@ import {
   "moonbitlang/x@0.5.7",
   "moonbitlang/async@0.22.11",
   "moonbitstack/moondb@0.5.2",
-  "moonbitstack/moonorm@0.15.1",
+  "moonbitstack/moonorm@0.16.0",
   "moonbitstack/moonmcp@0.3.3",
   "moonbitstack/moonmodel@0.4.0",
   "moonbitstack/moondi@0.2.0",

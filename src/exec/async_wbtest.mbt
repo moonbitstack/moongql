@@ -613,3 +613,67 @@ async test "incremental: the directives read their variables" {
   )
   assert_eq(on[0].stringify().contains("\"path\":[\"users\"]"), true)
 }
+
+///|
+struct AsyncUpperDirective {}
+
+///|
+impl DirectiveHandler for AsyncUpperDirective with fn transform(
+  _self,
+  _info,
+  _args,
+  value,
+) -> Json raise FieldError {
+  match value {
+    String(s) => Json(s.to_upper())
+    other => other
+  }
+}
+
+///|
+struct AsyncDenyDirective {}
+
+///|
+impl DirectiveHandler for AsyncDenyDirective with fn transform(
+  _self,
+  _info,
+  _args,
+  _value,
+) -> Json raise FieldError {
+  raise FieldError("async directive denied")
+}
+
+///|
+async test "execute_async applies DirectiveHandler and propagates FieldError" {
+  let s = @schema.Schema::new()
+  let q = s.object("Query")
+  q.field("title", NonNull(@schema.Scalar("String")))
+  q.field("note", @schema.Scalar("String"))
+  s.directive("upper", locations=["FIELD"])
+  s.directive("deny", locations=["FIELD"])
+  let r = Resolvers::new()
+  r.field_async("Query", "title", _info => {
+    @async.pause()
+    Json("async-gql")
+  })
+  r.field_async("Query", "note", _info => {
+    @async.pause()
+    Json("secret")
+  })
+  r.directive("upper", AsyncUpperDirective::{ })
+  r.directive("deny", AsyncDenyDirective::{ })
+
+  let ok = execute_async(s, r, "{ title @upper note }")
+  assert_eq(
+    ok.stringify(),
+    "{\"data\":{\"title\":\"ASYNC-GQL\",\"note\":\"secret\"}}",
+  )
+
+  let denied = execute_async(s, r, "{ note @deny }")
+  assert_true(denied.stringify().contains("async directive denied"))
+  assert_true(denied.stringify().contains("\"note\":null"))
+
+  let bubbled = execute_async(s, r, "{ title @deny }")
+  assert_true(bubbled.stringify().contains("async directive denied"))
+  assert_true(bubbled.stringify().contains("\"data\":null"))
+}
