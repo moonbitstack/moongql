@@ -31,7 +31,7 @@ pub fn GqlError::to_json(self : GqlError) -> Json {
   if self.locations.length() > 0 {
     let locs : Array[Json] = []
     for p in self.locations {
-      locs.push(jobj([("line", Json(p.line)), ("column", Json(p.col))]))
+      locs.push(Json(Map([("line", Json(p.line)), ("column", Json(p.col))])))
     }
     entries.push(("locations", Json(locs)))
   }
@@ -43,7 +43,7 @@ pub fn GqlError::to_json(self : GqlError) -> Json {
   if !self.extensions.is_empty() {
     entries.push(("extensions", Json(self.extensions)))
   }
-  jobj(entries)
+  Json(Map(entries))
 }
 
 ///|
@@ -67,4 +67,10 @@ pub fn refusal(e : Error) -> GqlError {
 /// scanner of its own and has no token kind to name it by.
 pub fn refused(msg : String, at : Pos) -> Refused {
   Unexpected(at, msg)
+}
+
+///|
+/// Classify GraphQL syntax/lexical refusals for `@moonward` retry/circuit policies.
+pub impl @moonward.ErrorClassified for Refused with fn error_class(_self) {
+  @moonward.ErrorClass::Refused
 }

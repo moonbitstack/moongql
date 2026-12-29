@@ -154,3 +154,8 @@ test "federation types appear in introspection" {
     ),
   )
 }
+
+///|
+fn jobj(entries : Array[(String, Json)]) -> Json {
+  Json(Map(entries))
+}

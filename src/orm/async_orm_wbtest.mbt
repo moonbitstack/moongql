@@ -45,7 +45,7 @@ async test "AsyncDatabase projects selected columns and wraps errors" {
   async fn open_conn() -> Fake raise @moondb.DbError {
     @async.pause()
     if false {
-      raise @moondb.QueryError("unreachable")
+      raise @spec.QueryError("unreachable")
     }
     fake
   }
@@ -58,7 +58,7 @@ async test "AsyncDatabase projects selected columns and wraps errors" {
   assert_eq(db.issued(), 1)
   assert_eq(fake.sql[0], "SELECT id, title FROM posts")
   let one = db.select_one(info, "posts", ["id", "title"], predicate="id = ?", params=[
-    @moondb.Text("p2"),
+    @spec.Text("p2"),
   ])
   assert_true(one is Some(_))
   assert_eq(db.issued(), 2)

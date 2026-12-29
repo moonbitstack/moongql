@@ -17,7 +17,7 @@
 /// item.
 pub struct Database[D] {
   pool : @pool.Pool[D]
-  dialect : @query.Dialect
+  dialect : @query.DialectSpec
   // Statements this database issued. A test asserts on it — "this document costs
   // two statements" — and a service exports it as a metric. An `Int32` rather
   // than an `Int` so the interface is the same width on every backend.
@@ -37,7 +37,7 @@ pub fn[D] Database::new(
   open : () -> D raise @moondb.DbError,
   max_size~ : Int32 = 8,
   pre_ping~ : Bool = true,
-  dialect~ : @query.Dialect = @query.Sqlite,
+  dialect~ : @query.DialectSpec = @query.sqlite_spec,
 ) -> Database[D] raise @moondb.DbError {
   let pool : @pool.Pool[D] = @pool.Pool::new(open, max_size~, pre_ping~)
   { pool, dialect, issued: 0, }
@@ -77,7 +77,7 @@ pub fn[D : @moondb.Driver, R] Database::session(
   let conn = self.pool.acquire() catch {
     e => raise @exec.FieldError(e.to_string())
   }
-  let sess = @moonorm.Session::new(conn, dialect=self.dialect)
+  let sess = @moonorm.Session::new(conn, dialect=Some(self.dialect))
   let outcome : Result[R, Error] = Ok(f(sess)) catch { e => Err(e) }
   self.pool.release(conn)
   match outcome {

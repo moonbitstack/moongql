@@ -1,0 +1,29 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongql/codegen"
+
+import {
+  "moonbitstack/moonast/attr",
+}
+
+// Values
+pub let directive_spec : @attr.Spec
+
+pub fn emit_relay_connection(String) -> String
+
+pub fn is_object_attr(String) -> Bool
+
+pub let one_of_spec : @attr.Spec
+
+pub async fn run(ArrayView[String]) -> Unit
+
+pub let scalar_spec : @attr.Spec
+
+// Errors
+
+// Types and methods
+pub struct Gql {
+}
+
+// Type aliases
+
+// Traits

@@ -2,6 +2,7 @@
 package "moonbitstack/moongql/mcp"
 
 import {
+  "moonbitlang/core/json",
   "moonbitstack/moongql/exec",
   "moonbitstack/moongql/schema",
   "moonbitstack/moonmcp/server",
@@ -9,6 +10,10 @@ import {
 
 // Values
 pub let exposure : Exposure
+
+pub fn output_schema_for(@schema.Schema, String) -> @json.Json
+
+pub fn tool_hint_for(Bool) -> ToolHint
 
 // Errors
 
@@ -28,6 +33,14 @@ pub struct Mcp {
 pub fn Mcp::attach(Self, @server.Server) -> Unit
 pub fn Mcp::of(schema~ : @schema.Schema, resolvers~ : @exec.Resolvers, exposure? : Exposure) -> Self
 pub fn Mcp::server(Self, name~ : String, version? : String) -> @server.Server
+
+#derive(Eq)
+pub(all) struct ToolHint {
+  read_only : Bool
+  idempotent : Bool
+  destructive : Bool
+}
+pub fn ToolHint::to_json(Self) -> @json.Json
 
 // Type aliases
 

@@ -1,4 +1,4 @@
 ///|
 async fn main {
-  @cli.run(Gql::{ }, @env.args()[1:])
+  @codegen.run(@env.args()[1:])
 }

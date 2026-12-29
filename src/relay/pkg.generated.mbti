@@ -1,0 +1,50 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongql/relay"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn decode_cursor(String) -> Int32?
+
+pub fn decode_global_id(String) -> (String, String)?
+
+pub fn encode_cursor(Int32) -> String
+
+pub fn encode_global_id(String, String) -> String
+
+pub fn node_sdl() -> String
+
+pub fn[T] slice_connection(Array[T], first? : Int32, after? : String, last? : Int32, before? : String, max_page_size? : Int32) -> Connection[T] raise ConnectionError
+
+// Errors
+#derive(Eq)
+pub(all) suberror ConnectionError {
+  InvalidCursor(String)
+  NegativeArgument(String)
+}
+
+// Types and methods
+pub(all) struct Connection[T] {
+  edges : Array[Edge[T]]
+  page_info : PageInfo
+  total_count : Int32
+}
+
+pub(all) struct Edge[T] {
+  cursor : String
+  node : T
+}
+
+pub(all) struct PageInfo {
+  has_previous_page : Bool
+  has_next_page : Bool
+  start_cursor : String?
+  end_cursor : String?
+}
+pub fn PageInfo::to_json(Self) -> @json.Json
+
+// Type aliases
+
+// Traits

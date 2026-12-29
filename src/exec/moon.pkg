@@ -6,6 +6,8 @@ import {
   "moonbitstack/moongql/valid",
   "moonbitstack/moonjson",
   "moonbitstack/moondi",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
   "moonbitlang/core/string",
   "moonbitlang/async",
   "moonbitlang/async/aqueue",

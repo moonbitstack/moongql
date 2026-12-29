@@ -38,13 +38,32 @@ pub fn multipart_part(String, @json.Json) -> String
 
 pub let off : Ide
 
+pub fn parse_upload_request(String, String, Map[String, Upload], max_file_bytes? : Int32, max_total_bytes? : Int32) -> MultipartRequest raise UploadError
+
 pub let reference : Ide
 
 pub fn reference_html(@schema.Schema, endpoint? : String) -> String
 
+pub fn resolve_trusted(TrustedStore, document_id? : String, query? : String) -> Result[String, String]
+
 pub let site : Ide
 
+pub fn sse_complete_frame() -> String
+
+pub fn sse_next_frame(@json.Json) -> String
+
+pub fn sse_response(Array[@json.Json]) -> @http.Response
+
+pub fn sse_stream_body(Array[@json.Json]) -> String
+
+pub fn wants_sse(String) -> Bool
+
 // Errors
+#derive(Eq)
+pub(all) suberror UploadError {
+  InvalidMultipart(String)
+  LimitExceeded(String)
+}
 
 // Types and methods
 pub struct GqlWs {
@@ -88,6 +107,12 @@ pub(all) enum IdeKind {
 pub fn IdeKind::equal(Self, Self) -> Bool
 pub fn IdeKind::not_equal(Self, Self) -> Bool
 
+pub(all) struct MultipartRequest {
+  operations : @json.Json
+  map : Map[String, Array[String]]
+  files : Map[String, Upload]
+}
+
 pub struct QueryCache {
   persisted : @concurrent.AsyncCache[String, String]
   parsed : @concurrent.AsyncCache[String, @lang.Document]
@@ -101,6 +126,31 @@ pub fn QueryCache::parse_stats(Self) -> @moonkart.CacheStats
 pub fn QueryCache::parse_sync(Self, String) -> @lang.Document raise
 pub fn QueryCache::resolve_apq(Self, String?, Map[String, @json.Json]) -> Result[String?, @lang.GqlError]
 
+#derive(Eq)
+pub(all) enum SseMode {
+  Distinct
+  Single
+}
+
+pub struct TrustedStore {
+  docs : Map[String, String]
+  allow_arbitrary_queries : Bool
+}
+pub fn TrustedStore::from_json(@json.Json, allow_arbitrary_queries? : Bool) -> Self
+pub fn TrustedStore::new(allow_arbitrary_queries? : Bool) -> Self
+pub fn TrustedStore::register(Self, String, String) -> Unit
+pub impl PersistedStore for TrustedStore
+
+pub(all) struct Upload {
+  filename : String
+  mime_type : String
+  content : Bytes
+}
+
 // Type aliases
 
 // Traits
+pub(open) trait PersistedStore {
+  fn get(Self, String) -> String?
+  fn put(Self, String, String) -> Unit
+}

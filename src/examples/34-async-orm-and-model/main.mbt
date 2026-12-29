@@ -6,7 +6,7 @@ impl @moondb.AsyncDriver for DemoDriver with fn query(_self, _sql, _params) {
   [
     {
       columns: ["id", "title"],
-      values: [@moondb.Int(1), @moondb.Text("Hello GraphQL")],
+      values: [@spec.Int(1), @spec.Text("Hello GraphQL")],
     },
   ]
 }
@@ -47,7 +47,7 @@ async fn main {
   async fn open_conn() -> DemoDriver raise @moondb.DbError {
     @async.pause()
     if false {
-      raise @moondb.QueryError("unreachable")
+      raise @spec.QueryError("unreachable")
     }
     DemoDriver::{ }
   }

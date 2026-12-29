@@ -8,10 +8,23 @@ import {
 }
 
 // Values
+pub fn is_v25_directive(String) -> Bool
+
+pub async fn resolve_entities_async(Map[String, AsyncEntity], Array[@json.Json], @json.Json) -> Array[@json.Json]
+
+pub let v25_directives : Array[String]
+
+pub fn v25_link_imports() -> Array[String]
 
 // Errors
 
 // Types and methods
+pub(all) struct AsyncEntity {
+  name : String
+  key : String
+  resolve : async (Array[@json.Json], @json.Json) -> Array[@json.Json]
+}
+
 pub(all) struct EntityDef {
   name : String
   key : String

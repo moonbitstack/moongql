@@ -3,52 +3,51 @@ package "moonbitstack/moongql/orm"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moondb",
   "moonbitstack/moondb/apool",
   "moonbitstack/moondb/pool",
+  "moonbitstack/moondb/spec",
   "moonbitstack/moongql/exec",
-  "moonbitstack/moonorm/query",
   "moonbitstack/moonorm/session",
 }
 
 // Values
-pub fn row_json(@moondb.Row) -> @json.Json
+pub fn row_json(@spec.Row) -> @json.Json
 
 // Errors
 
 // Types and methods
 pub struct AsyncDatabase[D] {
   pool : @apool.AsyncPool[D]
-  dialect : @query.Dialect
+  dialect : @spec.DialectSpec
   mut issued : Int32
 }
-pub fn[D] AsyncDatabase::dialect(Self[D]) -> @query.Dialect
-pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::execute(Self[D], String, params? : Array[@moondb.Value]) -> @moondb.ExecResult raise @exec.FieldError
+pub fn[D] AsyncDatabase::dialect(Self[D]) -> @spec.DialectSpec
+pub async fn[D : @spec.AsyncDriver] AsyncDatabase::execute(Self[D], String, params? : Array[@spec.Value]) -> @spec.ExecResult raise @exec.FieldError
 pub fn[D] AsyncDatabase::issued(Self[D]) -> Int32
-pub fn[D] AsyncDatabase::new(@apool.AsyncPool[D], dialect? : @query.Dialect) -> Self[D]
-pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::rows(Self[D], String, params? : Array[@moondb.Value]) -> Array[@moondb.Row] raise @exec.FieldError
-pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::select(Self[D], @exec.ResolveInfo, String, Array[String], predicate? : String, params? : Array[@moondb.Value], order_by? : String, limit? : Int32, keep? : Array[String]) -> Array[@json.Json] raise @exec.FieldError
-pub async fn[D : @moondb.AsyncDriver] AsyncDatabase::select_one(Self[D], @exec.ResolveInfo, String, Array[String], predicate~ : String, params? : Array[@moondb.Value], keep? : Array[String]) -> @json.Json? raise @exec.FieldError
-pub async fn[D : @moondb.AsyncDriver, R] AsyncDatabase::session(Self[D], async (@session.AsyncSession) -> R) -> R raise @exec.FieldError
-pub async fn[D : @moondb.AsyncDriver, R] AsyncDatabase::with_connection(Self[D], async (D) -> R) -> R raise @exec.FieldError
+pub fn[D] AsyncDatabase::new(@apool.AsyncPool[D], dialect? : @spec.DialectSpec) -> Self[D]
+pub async fn[D : @spec.AsyncDriver] AsyncDatabase::rows(Self[D], String, params? : Array[@spec.Value]) -> Array[@spec.Row] raise @exec.FieldError
+pub async fn[D : @spec.AsyncDriver] AsyncDatabase::select(Self[D], @exec.ResolveInfo, String, Array[String], predicate? : String, params? : Array[@spec.Value], order_by? : String, limit? : Int32, keep? : Array[String]) -> Array[@json.Json] raise @exec.FieldError
+pub async fn[D : @spec.AsyncDriver] AsyncDatabase::select_one(Self[D], @exec.ResolveInfo, String, Array[String], predicate~ : String, params? : Array[@spec.Value], keep? : Array[String]) -> @json.Json? raise @exec.FieldError
+pub async fn[D : @spec.AsyncDriver, R] AsyncDatabase::session(Self[D], async (@session.AsyncSession) -> R) -> R raise @exec.FieldError
+pub async fn[D : @spec.AsyncDriver, R] AsyncDatabase::with_connection(Self[D], async (D) -> R) -> R raise @exec.FieldError
 
 pub struct Database[D] {
   pool : @pool.Pool[D]
-  dialect : @query.Dialect
+  dialect : @spec.DialectSpec
   mut issued : Int32
 }
-pub fn[D : @moondb.Driver] Database::attach(Self[D], Array[@json.Json], String, String, Array[String], parent_key~ : String, child_key? : String) -> Array[@json.Json] raise @exec.FieldError
+pub fn[D : @spec.Driver] Database::attach(Self[D], Array[@json.Json], String, String, Array[String], parent_key~ : String, child_key? : String) -> Array[@json.Json] raise @exec.FieldError
 pub fn[D] Database::connections(Self[D]) -> (Int32, Int32)
-pub fn[D : @moondb.Driver] Database::execute(Self[D], String, params? : Array[@moondb.Value]) -> @moondb.ExecResult raise @exec.FieldError
-pub fn[D] Database::new(() -> D raise @moondb.DbError, max_size? : Int32, pre_ping? : Bool, dialect? : @query.Dialect) -> Self[D] raise @moondb.DbError
+pub fn[D : @spec.Driver] Database::execute(Self[D], String, params? : Array[@spec.Value]) -> @spec.ExecResult raise @exec.FieldError
+pub fn[D] Database::new(() -> D raise @spec.DbError, max_size? : Int32, pre_ping? : Bool, dialect? : @spec.DialectSpec) -> Self[D] raise @spec.DbError
 pub fn[D] Database::reset_statements(Self[D]) -> Unit
-pub fn[D : @moondb.Driver] Database::rows(Self[D], String, params? : Array[@moondb.Value]) -> Array[@moondb.Row] raise @exec.FieldError
-pub fn[D : @moondb.Driver] Database::rows_by_key(Self[D], String, Array[String], String, Array[String]) -> Map[String, @json.Json] raise @exec.FieldError
-pub fn[D : @moondb.Driver] Database::select(Self[D], @exec.ResolveInfo, String, Array[String], predicate? : String, params? : Array[@moondb.Value], order_by? : String, limit? : Int32, keep? : Array[String]) -> Array[@json.Json] raise @exec.FieldError
-pub fn[D : @moondb.Driver] Database::select_one(Self[D], @exec.ResolveInfo, String, Array[String], predicate~ : String, params? : Array[@moondb.Value], keep? : Array[String]) -> @json.Json? raise @exec.FieldError
-pub fn[D : @moondb.Driver, R] Database::session(Self[D], (@session.Session) -> R raise) -> R raise @exec.FieldError
+pub fn[D : @spec.Driver] Database::rows(Self[D], String, params? : Array[@spec.Value]) -> Array[@spec.Row] raise @exec.FieldError
+pub fn[D : @spec.Driver] Database::rows_by_key(Self[D], String, Array[String], String, Array[String]) -> Map[String, @json.Json] raise @exec.FieldError
+pub fn[D : @spec.Driver] Database::select(Self[D], @exec.ResolveInfo, String, Array[String], predicate? : String, params? : Array[@spec.Value], order_by? : String, limit? : Int32, keep? : Array[String]) -> Array[@json.Json] raise @exec.FieldError
+pub fn[D : @spec.Driver] Database::select_one(Self[D], @exec.ResolveInfo, String, Array[String], predicate~ : String, params? : Array[@spec.Value], keep? : Array[String]) -> @json.Json? raise @exec.FieldError
+pub fn[D : @spec.Driver, R] Database::session(Self[D], (@session.Session) -> R raise) -> R raise @exec.FieldError
 pub fn[D] Database::statements(Self[D]) -> Int32
-pub fn[D : @moondb.Driver, R] Database::with_connection(Self[D], (D) -> R raise) -> R raise @exec.FieldError
+pub fn[D : @spec.Driver, R] Database::with_connection(Self[D], (D) -> R raise) -> R raise @exec.FieldError
 
 // Type aliases
 

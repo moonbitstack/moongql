@@ -34,7 +34,7 @@ fn Fake::new() -> Fake {
 fn record(pairs : Array[(String, String)]) -> Map[String, @moondb.Value] {
   let m : Map[String, @moondb.Value] = Map([])
   for pair in pairs {
-    m[pair.0] = @moondb.Text(pair.1)
+    m[pair.0] = @spec.Text(pair.1)
   }
   m
 }
@@ -68,28 +68,28 @@ fn Fake::answer(
     self.posts
   } else if sql.contains("FROM authors") {
     if self.broken {
-      raise @moondb.QueryError("no such table: authors")
+      raise @spec.QueryError("no such table: authors")
     }
     self.authors
   } else {
-    raise @moondb.QueryError("no such table in: " + sql)
+    raise @spec.QueryError("no such table in: " + sql)
   }
   // A `WHERE id IN (?, ?)` statement is filtered by its parameters; a statement
   // without one returns the table.
   let wanted : Array[String] = []
   for param in params {
-    guard param is @moondb.Text(s) else { continue }
+    guard param is @spec.Text(s) else { continue }
     wanted.push(s)
   }
   let out : Array[@moondb.Row] = []
   for row in table {
     if !wanted.is_empty() {
-      let id = row.get("id").unwrap_or(@moondb.Null)
-      guard id is @moondb.Text(s) && wanted.contains(s) else { continue }
+      let id = row.get("id").unwrap_or(@spec.Null)
+      guard id is @spec.Text(s) && wanted.contains(s) else { continue }
     }
     let values : Array[@moondb.Value] = []
     for col in cols {
-      values.push(row.get(col).unwrap_or(@moondb.Null))
+      values.push(row.get(col).unwrap_or(@spec.Null))
     }
     out.push({ columns: cols, values, })
   }
@@ -192,7 +192,7 @@ test "orm: a predicate and a limit are part of the statement, values are not" {
     "posts",
     ["id", "title"],
     predicate="author_id = ?",
-    params=[@moondb.Text("a1")],
+    params=[@spec.Text("a1")],
     order_by="title DESC",
     limit=2,
   )

@@ -82,7 +82,7 @@ test "a response reads back unchanged, escapes included" {
   assert_eq(text.contains("\n"), false)
   // and the characters a person reads are written as themselves
   assert_eq(text.contains("é 中文"), true)
-  let back = @moonjson.loads(text, @moonjson.strict)
+  let back = @moonjson.loads(text, flavor=@moonjson.strict)
   assert_eq(@moonjson.dumps(back), text)
   let value = match back {
     Object(m) =>

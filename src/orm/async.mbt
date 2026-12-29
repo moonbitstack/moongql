@@ -6,7 +6,7 @@
 /// `@session.AsyncSession` operations and projected `SELECT` queries.
 pub struct AsyncDatabase[D] {
   pool : @apool.AsyncPool[D]
-  dialect : @query.Dialect
+  dialect : @query.DialectSpec
   mut issued : Int32
 }
 
@@ -14,14 +14,14 @@ pub struct AsyncDatabase[D] {
 /// Wrap an `@apool.AsyncPool[D]` as an `AsyncDatabase`.
 pub fn[D] AsyncDatabase::new(
   pool : @apool.AsyncPool[D],
-  dialect~ : @query.Dialect = @query.Sqlite,
+  dialect~ : @query.DialectSpec = @query.sqlite_spec,
 ) -> AsyncDatabase[D] {
   { pool, dialect, issued: 0, }
 }
 
 ///|
 /// The SQL dialect this database formats for.
-pub fn[D] AsyncDatabase::dialect(self : AsyncDatabase[D]) -> @query.Dialect {
+pub fn[D] AsyncDatabase::dialect(self : AsyncDatabase[D]) -> @query.DialectSpec {
   self.dialect
 }
 
@@ -40,7 +40,7 @@ pub async fn[D : @moondb.AsyncDriver, R] AsyncDatabase::session(
   let conn = self.pool.acquire() catch {
     e => raise @exec.FieldError(e.to_string())
   }
-  let sess = @session.AsyncSession::new(conn, dialect=self.dialect)
+  let sess = @session.AsyncSession::new(conn, dialect=Some(self.dialect))
   let outcome : Result[R, Error] = Ok(f(sess)) catch { e => Err(e) }
   self.pool.release(conn)
   match outcome {

@@ -202,7 +202,7 @@ pub fn[D : @moondb.Driver] Database::rows_by_key(
     ")"
   let params : Array[@moondb.Value] = []
   for key in keys {
-    params.push(@moondb.Text(key))
+    params.push(@spec.Text(key))
   }
   for row in self.rows(sql, params~) {
     match row.by_name(key_column) {

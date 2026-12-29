@@ -3,6 +3,7 @@ package "moonbitstack/moongql/lang"
 
 import {
   "moonbitlang/core/json",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -31,6 +32,7 @@ pub fn Refused::message(Self) -> String
 pub fn Refused::output(Self, &Logger) -> Unit
 pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
 pub(all) struct Argument {

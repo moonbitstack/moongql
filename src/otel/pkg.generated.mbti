@@ -1,0 +1,38 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongql/otel"
+
+import {
+  "moonbitlang/core/json",
+  "moonbitstack/moongql/exec",
+  "moonbitstack/moontel/meter",
+}
+
+// Values
+pub fn graphql_attributes(String, operation_name? : String) -> @meter.Attributes
+
+// Errors
+
+// Types and methods
+pub struct OtelExtension {
+  tracer_name : String
+  record_fields : Bool
+  spans : Array[RecordedSpan]
+  mut field_count : Int32
+  mut error_count : Int32
+}
+pub fn OtelExtension::errors_seen(Self) -> Int32
+pub fn OtelExtension::fields_seen(Self) -> Int32
+pub fn OtelExtension::new(tracer_name? : String, record_fields? : Bool) -> Self
+pub fn OtelExtension::record_error(Self) -> Unit
+pub fn OtelExtension::recorded(Self) -> Array[RecordedSpan]
+pub fn OtelExtension::start_operation(Self, operation_name? : String, operation_type? : String) -> Unit
+pub impl @exec.Extension for OtelExtension
+
+pub(all) struct RecordedSpan {
+  name : String
+  attributes : Map[String, String]
+}
+
+// Type aliases
+
+// Traits

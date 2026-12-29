@@ -7,11 +7,31 @@ import {
 }
 
 // Values
+pub fn analyze_cost(@lang.Document) -> CostReport
+
+pub fn check_budget(@lang.Document, Budget) -> Array[@lang.GqlError]
+
 pub fn validate(@schema.Schema, @lang.Document) -> Array[@lang.GqlError]
 
 // Errors
 
 // Types and methods
+pub(all) struct Budget {
+  max_depth : Int32
+  max_cost : Int32
+  max_aliases : Int32
+  max_directives : Int32
+}
+pub fn Budget::default() -> Self
+pub fn Budget::new(max_depth? : Int32, max_cost? : Int32, max_aliases? : Int32, max_directives? : Int32) -> Self
+
+pub(all) struct CostReport {
+  depth : Int32
+  cost : Int32
+  aliases : Int32
+  directives : Int32
+}
+pub fn CostReport::within(Self, Budget) -> Bool
 
 // Type aliases
 

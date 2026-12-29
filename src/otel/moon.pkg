@@ -1,0 +1,5 @@
+// OpenTelemetry tracing & metrics extension for GraphQL execution via `@moontel`.
+import {
+  "moonbitstack/moongql/exec",
+  "moonbitstack/moontel",
+}

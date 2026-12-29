@@ -146,3 +146,8 @@ test "graphql endpoint 405s an unsupported method" {
   let resp = client.delete("/graphql")
   assert_eq(resp.status, 405)
 }
+
+///|
+fn jobj(entries : Array[(String, Json)]) -> Json {
+  Json(Map(entries))
+}

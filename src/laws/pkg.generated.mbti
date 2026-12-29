@@ -2,9 +2,25 @@
 package "moonbitstack/moongql/laws"
 
 // Values
+pub fn bounded_alias_cost(Int32, Int32) -> Int32
+
+pub fn bubble_error_depth(Int32, Int32) -> Int32
+
 pub fn clamp_alias_limit(Int32) -> Int32
 
+pub fn deduct_cost_budget(Int32, Int32) -> Int32
+
+pub fn federation_entity_count(Int32, Int32, Int32) -> Int32
+
+pub fn one_of_exactly_one(Int32, Int32) -> Bool
+
+pub fn relay_clamp_offset(Int32, Int32) -> Int32
+
+pub fn relay_slice_len(Int32, Int32, Int32, Int32) -> Int32
+
 pub fn remaining_query_depth(Int32, Int32) -> Int32
+
+pub fn upload_budget_left(Int32, Int32, Int32) -> Int32
 
 pub fn within_complexity(Int32, Int32) -> Bool
 

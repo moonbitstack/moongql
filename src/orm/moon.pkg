@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonorm",
   "moonbitstack/moonorm/query",
   "moonbitstack/moondb",
+  "moonbitstack/moondb/spec",
   "moonbitstack/moondb/apool",
   "moonbitstack/moondb/pool",
   "moonbitstack/moonorm/session",

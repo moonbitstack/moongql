@@ -26,5 +26,5 @@ pkgtype(kind: "executable")
 warnings = "-29"
 
 options(
-  targets: { "driver.mbt": [ "native" ] },
+  targets: { "driver.mbt": [ "native" ], "cases.mbt": [ "native" ] },
 )

@@ -34,6 +34,8 @@ pub fn standard_directives() -> Array[DirectiveDef]
 
 pub fn type_sdl(GqlType) -> String
 
+pub fn validate_one_of(String, Array[String], @json.Json) -> String?
+
 // Errors
 
 // Types and methods
@@ -94,6 +96,14 @@ pub fn ObjectType::field_args(Self, String, Array[(String, GqlType)], GqlType, d
 pub fn ObjectType::field_by_name(Self, String) -> Field?
 pub fn ObjectType::implements(Self, String) -> Unit
 
+pub struct OneOfInput {
+  name : String
+  fields : Array[String]
+  description : String?
+}
+pub fn OneOfInput::new(String, Array[String], description? : String) -> Self
+pub fn OneOfInput::to_sdl(Self) -> String
+
 pub(all) struct ScalarType {
   name : String
   serialize : (@json.Json) -> @json.Json
@@ -131,9 +141,11 @@ pub fn Schema::field_applied_directives(Self, String, String) -> Array[AppliedDi
 pub fn Schema::field_has_directive(Self, String, String, String) -> Bool
 pub fn Schema::input(Self, String, description? : String) -> ObjectType
 pub fn Schema::interface(Self, String, description? : String) -> ObjectType
+pub fn Schema::is_one_of(Self, String) -> Bool
 pub fn Schema::new(query? : String) -> Self
 pub fn Schema::object(Self, String, description? : String) -> ObjectType
 pub fn Schema::of_sdl(String) -> Self raise @lang.Refused
+pub fn Schema::one_of_input(Self, String, description? : String) -> ObjectType
 pub fn Schema::scalar(Self, String, serialize? : (@json.Json) -> @json.Json, parse_value? : (@json.Json) -> @json.Json, spec_url? : String, description? : String) -> Unit
 pub fn Schema::scalar_by_name(Self, String) -> ScalarType?
 pub fn[C : ScalarCodec] Schema::scalar_codec(Self, C, spec_url? : String, description? : String) -> Unit
@@ -145,6 +157,7 @@ pub fn Schema::type_by_name(Self, String) -> ObjectType?
 pub fn Schema::type_has_directive(Self, String, String) -> Bool
 pub fn Schema::union(Self, String, Array[String], description? : String) -> Unit
 pub fn Schema::union_by_name(Self, String) -> UnionType?
+pub fn Schema::validate_one_of(Self, String, @json.Json) -> String?
 
 #derive(Eq)
 pub(all) enum TypeKind {

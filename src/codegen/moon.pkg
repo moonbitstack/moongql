@@ -1,0 +1,13 @@
+supported_targets = "+native+wasm"
+
+import {
+  "moonbitstack/moonast/quote",
+  "moonbitstack/moonast/attr",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/cli",
+  "moonbitlang/parser/attribute",
+  "moonbitlang/parser/syntax",
+  "moonbitlang/x/fs",
+  "moonbitstack/moongql/schema",
+  "moonbitlang/core/list",
+}

@@ -7,6 +7,9 @@ import {
   "moonbitstack/moondi",
   "moonbitstack/moongql/lang",
   "moonbitstack/moongql/schema",
+  "moonbitstack/moongql/valid",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -20,9 +23,13 @@ pub async fn execute_async(@schema.Schema, Resolvers, String, variables? : Map[S
 
 pub async fn execute_incremental(@schema.Schema, Resolvers, String, variables? : Map[String, @json.Json], operation_name? : String, root_value? : @json.Json, context? : @json.Json, extensions? : Map[String, @json.Json], limits? : Limits) -> Array[@json.Json]
 
+pub async fn execute_incremental_stream(@schema.Schema, Resolvers, String, (IncrementalPayload) -> Unit, variables? : Map[String, @json.Json], operation_name? : String, context? : @json.Json) -> Int32
+
 pub fn execute_subscription(@schema.Schema, Resolvers, Subscribers, String, variables? : Map[String, @json.Json], operation_name? : String, root_value? : @json.Json, context? : @json.Json) -> Array[@json.Json]
 
 pub fn field_error(Error) -> FieldError
+
+pub fn guard_document(@lang.Document, GqlConfig) -> Array[@lang.GqlError]
 
 pub let limits : Limits
 
@@ -34,6 +41,8 @@ pub fn[T : FromGql] read(@json.Json, String) -> T raise FieldError
 
 pub fn subscribe_live(@schema.Schema, Resolvers, Subscribers, String, variables? : Map[String, @json.Json], operation_name? : String, root_value? : @json.Json, context? : @json.Json, limits? : Limits) -> Result[Live, Array[@lang.GqlError]]
 
+pub fn uses_introspection(@lang.Document) -> Bool
+
 // Errors
 pub(all) suberror FieldError {
   FieldError(String)
@@ -41,8 +50,25 @@ pub(all) suberror FieldError {
 }
 pub fn FieldError::expected(String, @json.Json) -> Self
 pub fn FieldError::message(Self) -> String
+pub impl @moonward.ErrorClassified for FieldError
 
 // Types and methods
+pub(all) struct GqlConfig {
+  max_depth : Int32
+  max_cost : Int32
+  max_aliases : Int32
+  max_directives : Int32
+  disable_introspection : Bool
+}
+pub fn GqlConfig::budget(Self) -> @valid.Budget
+pub fn GqlConfig::default() -> Self
+pub fn GqlConfig::resolve(base? : Self, max_depth? : Int32, max_cost? : Int32, max_aliases? : Int32, max_directives? : Int32, disable_introspection? : Bool, wins? : @moonknob.Wins) -> Self
+
+pub(all) struct IncrementalPayload {
+  payload : @json.Json
+  has_next : Bool
+}
+
 pub(all) struct Limits {
   max_concurrency : Int32
   max_defer : Int32

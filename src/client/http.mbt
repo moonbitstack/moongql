@@ -35,7 +35,7 @@ pub async fn Client::request(
     e => raise Transport(e.to_string())
   }
   let text = answer.text()
-  @moonjson.loads(text, @moonjson.strict) catch {
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => raise Malformed(text)
   }
 }
@@ -108,7 +108,7 @@ pub async fn Client::batch(
     e => raise Transport(e.to_string())
   }
   let text = answer.text()
-  let parsed = @moonjson.loads(text, @moonjson.strict) catch {
+  let parsed = @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => raise Malformed(text)
   }
   match parsed {

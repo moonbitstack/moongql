@@ -6,6 +6,23 @@ package "moonbitstack/moongql/loader"
 // Errors
 
 // Types and methods
+pub struct AsyncDataLoader[K, V] {
+  fetch : async (Array[K]) -> Map[K, V]
+  cache : Map[K, V]
+  pending : Array[K]
+  pending_set : Map[K, Bool]
+  max_batch_size : Int32
+  mut batches_issued : Int32
+}
+pub fn[K, V] AsyncDataLoader::batches(Self[K, V]) -> Int32
+pub fn[K : Eq + Hash, V] AsyncDataLoader::clear(Self[K, V], K) -> Unit
+pub async fn[K : Eq + Hash, V] AsyncDataLoader::dispatch(Self[K, V]) -> Unit
+pub async fn[K : Eq + Hash, V] AsyncDataLoader::load(Self[K, V], K) -> V?
+pub async fn[K : Eq + Hash, V] AsyncDataLoader::load_many(Self[K, V], Array[K]) -> Array[V?]
+pub fn[K : Eq + Hash, V] AsyncDataLoader::new(async (Array[K]) -> Map[K, V], max_batch_size? : Int32) -> Self[K, V]
+pub fn[K : Eq + Hash, V] AsyncDataLoader::prime(Self[K, V], K, V) -> Unit
+pub fn[K : Eq + Hash, V] AsyncDataLoader::queue(Self[K, V], K) -> Unit
+
 pub struct DataLoader[K, V] {
   batch_load : (Array[K]) -> Array[V]
   key : (K) -> String
