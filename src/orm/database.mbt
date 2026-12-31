@@ -77,7 +77,7 @@ pub fn[D : @moondb.Driver, R] Database::session(
   let conn = self.pool.acquire() catch {
     e => raise @exec.FieldError(e.to_string())
   }
-  let sess = @moonorm.Session::new(conn, dialect=Some(self.dialect))
+  let sess = @moonorm.Session::new(conn, dialect=self.dialect)
   let outcome : Result[R, Error] = Ok(f(sess)) catch { e => Err(e) }
   self.pool.release(conn)
   match outcome {

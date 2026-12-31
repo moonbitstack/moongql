@@ -49,7 +49,7 @@ import {
   "moonbitlang/x@0.5.7",
   "moonbitlang/async@0.22.11",
   "moonbitstack/moondb@0.6.0",
-  "moonbitstack/moonorm@0.17.0",
+  "moonbitstack/moonorm@0.18.0",
   "moonbitstack/moonmcp@0.4.0",
   "moonbitstack/moonmodel@0.5.0",
   "moonbitstack/moondi@0.3.0",

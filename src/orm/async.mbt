@@ -40,7 +40,7 @@ pub async fn[D : @moondb.AsyncDriver, R] AsyncDatabase::session(
   let conn = self.pool.acquire() catch {
     e => raise @exec.FieldError(e.to_string())
   }
-  let sess = @session.AsyncSession::new(conn, dialect=Some(self.dialect))
+  let sess = @session.AsyncSession::new(conn, dialect=self.dialect)
   let outcome : Result[R, Error] = Ok(f(sess)) catch { e => Err(e) }
   self.pool.release(conn)
   match outcome {
